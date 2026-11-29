@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>24%</td><td>469 missing string(s)</td></tr>
+<tr><td>24%</td><td>471 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -383,6 +383,8 @@ Make sure both earbuds are turned on before continuing.</td></tr>
 <tr><td><code>adv_callpath_desc</code></td><td>Play calls through your earbuds when they're in your ears and through your computer speaker when they're not</td></tr>
 <tr><td><code>adv_extra_clear_call</code></td><td>Sharpen call sound</td></tr>
 <tr><td><code>adv_extra_clear_call_desc</code></td><td>Boost call clarity. Most useful when you're somewhere noisy and using earbuds. Uses more battery.</td></tr>
+<tr><td><code>adv_adjust_sound_sync</code></td><td>Game mode</td></tr>
+<tr><td><code>adv_adjust_sound_sync_desc</code></td><td>Minimize audio latency (only works when using SSC bluetooth codec)</td></tr>
 <tr><td><code>adv_hotkey</code></td><td>Keyboard hotkeys</td></tr>
 <tr><td><code>adv_hotkey_desc</code></td><td>Define custom keyboard hotkeys to remote-control your earbuds</td></tr>
 <tr><td><code>adv_bixby_remap</code></td><td>Remap Bixby wakeup</td></tr>

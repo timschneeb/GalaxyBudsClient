@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>82%</td><td>108 missing string(s)</td></tr>
+<tr><td>82%</td><td>110 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -84,6 +84,8 @@ If the official Samsung Wearable app is active alongside this app, connection is
 <tr><td><code>eq_adaptive_description</code></td><td>Optimize the sound automatically based on the fit of the earbuds</td></tr>
 <tr><td><code>adv_pause_playback</code></td><td>Pause playback if earbuds are taken off</td></tr>
 <tr><td><code>adv_pause_playback_desc</code></td><td>Sends a global play/pause state change event when both of the proximity sensors are uncovered (Desktop only)</td></tr>
+<tr><td><code>adv_adjust_sound_sync</code></td><td>Game mode</td></tr>
+<tr><td><code>adv_adjust_sound_sync_desc</code></td><td>Minimize audio latency (only works when using SSC bluetooth codec)</td></tr>
 <tr><td><code>connlost_troubleshoot</code></td><td>Troubleshoot</td></tr>
 <tr><td><code>connlost_troubleshoot_title</code></td><td>How to troubleshoot connection issues</td></tr>
 <tr><td><code>connlost_troubleshoot_content</code></td><td>Please make sure that Samsung's official Wearable app for the Galaxy Buds does not attempt to connect to your earbuds in the background.

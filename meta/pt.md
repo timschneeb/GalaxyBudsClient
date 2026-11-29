@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>95%</td><td>26 missing string(s)</td></tr>
+<tr><td>95%</td><td>28 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -37,6 +37,8 @@ This file is auto-generated and automatically updated. Do not modify this file m
 <tr><td><code>nc_siren_detect_description</code></td><td>Lower the media volume automatically when a siren is detected nearby</td></tr>
 <tr><td><code>eq_adaptive</code></td><td>Adaptive EQ</td></tr>
 <tr><td><code>eq_adaptive_description</code></td><td>Optimize the sound automatically based on the fit of the earbuds</td></tr>
+<tr><td><code>adv_adjust_sound_sync</code></td><td>Game mode</td></tr>
+<tr><td><code>adv_adjust_sound_sync_desc</code></td><td>Minimize audio latency (only works when using SSC bluetooth codec)</td></tr>
 
 </table>
 
