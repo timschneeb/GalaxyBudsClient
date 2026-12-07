@@ -49,11 +49,20 @@ public class BatteryHistoryManager
 
     private async void OnMainSettingsPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(Settings.Data.CollectBatteryHistory) &&
-            Settings.Data.CollectBatteryHistory == false)
+        if (e.PropertyName != nameof(Settings.Data.CollectBatteryHistory) ||
+            Settings.Data.CollectBatteryHistory)
         {
-            Log.Debug("Battery history disabled. Deleting all databases");
+            return;
+        }
+
+        Log.Debug("Battery history disabled. Deleting all databases");
+        try
+        {
             await DeleteAllDatabasesAsync();
+        }
+        catch (Exception ex)
+        {
+            Log.Error(ex, "Failed to delete all battery history databases");
         }
     }
 
@@ -76,13 +85,12 @@ public class BatteryHistoryManager
         }
     }
     
-    public async Task DeleteDatabaseForDeviceAsync(Device device)
+    public async Task DeleteDatabaseForDeviceAsync(Device device, bool abortIfHistoryEnabled = false)
     {
         var mac = device.MacAddress;
         if (string.IsNullOrWhiteSpace(mac))
             return;
 
-        Log.Debug("Deleting battery stats for {Dev}", mac);
         if (!await _lock.WaitAsync(2000))
         {
             Log.Warning("Timed out waiting for lock while deleting battery stats for {Dev}", mac);
@@ -91,16 +99,36 @@ public class BatteryHistoryManager
 
         try
         {
+            if (abortIfHistoryEnabled && Settings.Data.CollectBatteryHistory)
+                return;
+
+            Log.Debug("Deleting battery stats for {Dev}", mac);
+
             if (string.Equals(_currentMac, mac, StringComparison.OrdinalIgnoreCase))
                 _lastRecord = null;
 
             SqliteConnection.ClearAllPools();
 
             var path = GetPathForMac(mac);
-            foreach (var suffix in (string[])["", "-journal"])
+            foreach (var suffix in new[] { "-journal", "" })
             {
-                if (File.Exists(path + suffix))
-                    File.Delete(path + suffix);
+                var file = path + suffix;
+                if (!File.Exists(file))
+                    continue;
+
+                for (var attempt = 0; attempt < 3; attempt++)
+                {
+                    try
+                    {
+                        File.Delete(file);
+                        break;
+                    }
+                    catch (IOException) when (attempt < 2)
+                    {
+                        await Task.Delay(100);
+                        SqliteConnection.ClearAllPools();
+                    }
+                }
             }
         }
         catch (Exception e)
@@ -117,7 +145,11 @@ public class BatteryHistoryManager
     {
         foreach (var device in Settings.Data.Devices.ToArray())
         {
-            await DeleteDatabaseForDeviceAsync(device);
+            // Stop if history was re-enabled while the deletion was running.
+            if (Settings.Data.CollectBatteryHistory)
+                return;
+
+            await DeleteDatabaseForDeviceAsync(device, abortIfHistoryEnabled: true);
         }
     }
     
@@ -167,42 +199,57 @@ public class BatteryHistoryManager
             return;
         }
 
-        var status = !insertNullFrame && BluetoothImpl.Instance.IsConnected ? DeviceMessageCache.Instance.StatusUpdate : null;
-        var noiseControlVm = !insertNullFrame && BluetoothImpl.Instance.IsConnected ? MainView.Instance!.ResolveViewModelByType<NoiseControlPageViewModel>() : null;
-        var record = new HistoryRecord
-        {
-            PlacementL = status?.PlacementL ?? PlacementStates.Disconnected,
-            PlacementR = status?.PlacementR ?? PlacementStates.Disconnected,
-            BatteryL = status?.BatteryL,
-            BatteryR = status?.BatteryR,
-            BatteryCase = status?.BatteryCase,
-            IsChargingL = status?.IsLeftCharging,
-            IsChargingR = status?.IsRightCharging,
-            IsChargingCase = status?.IsCaseCharging,
-            HostDevice = status?.MainConnection,
-            NoiseControlMode = noiseControlVm?.NoiseControlMode,
-            Timestamp = DateTime.Now
-        };
-        
-        if(HistoryRecord.HistoryRecordComparer.Equals(record, _lastRecord))
-            return;
-        
         if (!await _lock.WaitAsync(50))
             return;
 
-        var mac = _currentMac;
+        string? mac = null;
         try
         {
+            mac = _currentMac;
             if (mac == null || !Settings.Data.CollectBatteryHistory)
+            {
+                _lastRecord = null;
+                return;
+            }
+
+            var status = !insertNullFrame && BluetoothImpl.Instance.IsConnected ? DeviceMessageCache.Instance.StatusUpdate : null;
+            var noiseControlVm = !insertNullFrame && BluetoothImpl.Instance.IsConnected ? MainView.Instance!.ResolveViewModelByType<NoiseControlPageViewModel>() : null;
+            var record = new HistoryRecord
+            {
+                PlacementL = status?.PlacementL ?? PlacementStates.Disconnected,
+                PlacementR = status?.PlacementR ?? PlacementStates.Disconnected,
+                BatteryL = status?.BatteryL,
+                BatteryR = status?.BatteryR,
+                BatteryCase = status?.BatteryCase,
+                IsChargingL = status?.IsLeftCharging,
+                IsChargingR = status?.IsRightCharging,
+                IsChargingCase = status?.IsCaseCharging,
+                HostDevice = status?.MainConnection,
+                NoiseControlMode = noiseControlVm?.NoiseControlMode,
+                Timestamp = DateTime.Now
+            };
+
+            if (HistoryRecord.HistoryRecordComparer.Equals(record, _lastRecord))
                 return;
 
             await using var db = new HistoryDbContext(GetPathForMac(mac));
             await db.Database.MigrateAsync();
             db.ExecutePragmas();
-            
-            _lastRecord = record;
+
             db.Records.Add(record);
             await db.SaveChangesAsync();
+
+            // Only remember the record if it still belongs to the current device.
+            // Otherwise the next device's identical record could be skipped.
+            if (string.Equals(mac, _currentMac, StringComparison.OrdinalIgnoreCase) &&
+                Settings.Data.CollectBatteryHistory)
+            {
+                _lastRecord = record;
+            }
+            else
+            {
+                _lastRecord = null;
+            }
         }
         catch (Exception ex)
         {
