@@ -43,13 +43,18 @@ public partial class SettingsPage : BasePage<SettingsPageViewModel>
         if (ViewModel != null)
             ViewModel.CanApplyMultipoint = false;
 
-        var success = await MultipointPatcher.ApplyAsync();
+        var result = await MultipointPatcher.ApplyWithResultAsync();
         ViewModel?.RefreshMultipointState();
 
         await new MessageBox
         {
             Title = Strings.SettingsMultipointHeader,
-            Description = success ? Strings.SettingsMultipointApplied : Strings.SettingsMultipointFailed
+            Description = result switch
+            {
+                MultipointPatcher.ApplyResult.Verified => Strings.SettingsMultipointApplied,
+                MultipointPatcher.ApplyResult.Unconfirmed => Strings.SettingsMultipointUnconfirmed,
+                _ => Strings.SettingsMultipointFailed
+            }
         }.ShowAsync();
     }
 }
