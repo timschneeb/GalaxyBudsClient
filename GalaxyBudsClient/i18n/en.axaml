@@ -478,7 +478,8 @@ Measure level: Select a vertical span to measure the battery level difference be
     <sys:String x:Key="settings_multipoint_auto_description">Your earbuds normally drop your phone as soon as a non-Samsung device connects, unless the Galaxy Wearable app is signed in. Enabling this writes the missing version marker to your earbuds every time they connect, which lets both devices stay connected. The earbuds keep the marker only until they power down, so putting them back in the case clears it.</sys:String>
     <sys:String x:Key="settings_multipoint_apply">Apply now</sys:String>
     <sys:String x:Key="settings_multipoint_apply_description">Write the marker again. Your earbuds will briefly disconnect and reconnect.</sys:String>
-    <sys:String x:Key="settings_multipoint_applied">Multipoint unlocked. Connect your phone to test it.</sys:String>
+    <sys:String x:Key="settings_multipoint_applied">The earbuds confirmed the multipoint setting. Connect a second device to test it.</sys:String>
+    <sys:String x:Key="settings_multipoint_unconfirmed">The earbuds did not confirm the multipoint setting. Connect a second device to check whether both stay connected.</sys:String>
     <sys:String x:Key="settings_multipoint_failed">Could not unlock multipoint. Make sure your earbuds are connected and try again.</sys:String>
 
     <!--Factory reset-->
