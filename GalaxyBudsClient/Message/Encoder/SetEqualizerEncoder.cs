@@ -10,6 +10,9 @@ public class SetEqualizerEncoder : BaseMessageEncoder
     public bool IsEnabled { get; init; }
     public int Preset { get; init; }
     private bool DolbyMode { get; } = false; // Unused
+
+    // Presets are zero-based in the client. Wire mode 0 is flat, custom is 6 on U600 and 7 on Buds3/4.
+    internal static int CustomPresetFor(Models model) => model == Models.BudsOn ? 5 : 6;
     
     public override SppMessage Encode()
     {
@@ -29,6 +32,6 @@ public class SetEqualizerEncoder : BaseMessageEncoder
             payload = [!IsEnabled ? (byte) 0 : Convert.ToByte(Preset + 1)];
         }
         
-        return new SppMessage(MsgIds.EQUALIZER, MsgTypes.Request, payload);
+        return new SppMessage(MsgIds.EQUALIZER, MsgTypes.Request, payload, TargetModel);
     }
 }

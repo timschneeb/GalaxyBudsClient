@@ -173,7 +173,7 @@ public class App : Application
     {
         switch (e)
         {
-            case Event.PairingMode:
+            case Event.PairingMode when EventDispatcher.CheckDeviceSupport(e):
                 await BluetoothImpl.Instance.SendRequestAsync(MsgIds.PAIRING_MODE);
                 break;
             case Event.ToggleManagerVisibility:
@@ -286,8 +286,10 @@ public class App : Application
                 (sbyte)bands[6], (sbyte)bands[7], (sbyte)bands[8]
             ]
         });
-        // Samsung preset index 6 = custom; the EQUALIZER message carries index + 1 (7)
-        await BluetoothImpl.Instance.SendAsync(new SetEqualizerEncoder { IsEnabled = true, Preset = 6 });
+        await BluetoothImpl.Instance.SendAsync(new SetEqualizerEncoder
+        {
+            IsEnabled = true, Preset = SetEqualizerEncoder.CustomPresetFor(device.Model)
+        });
     }
 
     private static void OnDispatcherUnhandledException(object? sender, DispatcherUnhandledExceptionEventArgs e)

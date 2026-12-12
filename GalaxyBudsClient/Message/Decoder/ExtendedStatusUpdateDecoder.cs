@@ -200,6 +200,12 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
     public bool LoudSoundReductionEnabled { get; init; }
     [Device(Models.Buds4Pro)]
     public byte? AdaptiveResponseLevel { get; init; }
+    [Device(Models.BudsOn)]
+    public byte? GestureEnable { get; init; }
+    [Device(Models.BudsOn)]
+    public byte? GestureMode { get; init; }
+    [Device(Models.BudsOn)]
+    public bool? AutomaticEarDetection { get; init; }
 
     /// <remarks>
     /// Important: The parameterless constructor must only be used for unit tests
@@ -413,7 +419,29 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                     FmmRevision = msg.Payload[20];
                 }
 
-                if (TargetModel == Models.BudsLive)
+                if (TargetModel == Models.BudsOn)
+                {
+                    // U600XXU0AZK4, revision 1. Bytes 60-62 are unrelated to the R640 noise monitor.
+                    HearingEnhancements = msg.Payload[25];
+                    CallPathControl = msg.Payload[34] == 0;
+                    var chargingStatus = msg.Payload[43];
+                    IsLeftCharging = (chargingStatus & 0x10) != 0;
+                    IsRightCharging = (chargingStatus & 0x04) != 0;
+                    IsCaseCharging = (chargingStatus & 0x01) != 0;
+                    AutoPauseResume = msg.Payload[46] == 1;
+                    HotCommandEnabled = msg.Payload[47] == 1;
+                    HotCommandLanguage = msg.Payload[48];
+                    QuickLaunchAdvanced = msg.Payload[51];
+                    HotCommandVersion = $"{msg.Payload[54]}.{msg.Payload[55]}.{msg.Payload[56]}";
+                    if (msg.Payload.Length >= 63)
+                    {
+                        GestureEnable = msg.Payload[60];
+                        GestureMode = msg.Payload[61];
+                        if (msg.Payload[62] <= 1)
+                            AutomaticEarDetection = msg.Payload[62] == 1;
+                    }
+                }
+                else if (TargetModel == Models.BudsLive)
                 {
                     if (Revision >= 5)
                     {

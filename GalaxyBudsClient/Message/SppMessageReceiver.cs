@@ -40,6 +40,7 @@ public class SppMessageReceiver
     public event EventHandler<NoiseControlModes>? NoiseControlUpdateResponse;
     public event EventHandler<byte>? AncLevelUpdated;
     public event EventHandler<bool>? VoiceCommandsUpdated;
+    public event EventHandler<bool>? AutomaticEarDetectionUpdated;
     public event EventHandler<(byte ResponseLevel, bool LoudSoundReduction)>? NoiseMonitorUpdated;
     public event EventHandler<string>? BuildStringResponse;
     public event EventHandler<DebugModeVersionDecoder>? VersionInfoResponse;
@@ -79,7 +80,7 @@ public class SppMessageReceiver
             FindMyGearStopped?.Invoke(this, EventArgs.Empty);
 
         // Incoming acknowledgements can decode as MsgTypes.Request.
-        if (msg.TargetModel != Models.Buds4Pro || msg.IsFragment)
+        if (msg.TargetModel is not (Models.Buds4Pro or Models.BudsOn) || msg.IsFragment)
             return;
 
         // Settings may arrive directly or as the echoed payload inside a 0x42 acknowledgement.
@@ -88,14 +89,20 @@ public class SppMessageReceiver
             : (msg.Id, msg.Payload);
         switch (id)
         {
-            case MsgIds.NOISE_REDUCTION_LEVEL when payload is [<= 4]:
+            case MsgIds.NOISE_REDUCTION_LEVEL when msg.TargetModel == Models.Buds4Pro && payload is [<= 4]:
                 AncLevelUpdated?.Invoke(this, payload[0]);
                 break;
             case MsgIds.SET_HOT_COMMAND when payload is [VoiceCommandsEncoder.SetStatus, <= 1]:
                 VoiceCommandsUpdated?.Invoke(this, payload[1] == 1);
                 break;
-            case MsgIds.NOISE_MONITOR_SET when payload is [_, <= 1, _]:
+            case MsgIds.NOISE_MONITOR_SET when msg.TargetModel == Models.Buds4Pro && payload is [_, <= 1, _]:
                 NoiseMonitorUpdated?.Invoke(this, (payload[0], payload[1] == 1));
+                break;
+            case MsgIds.LRDETECT when msg.TargetModel == Models.BudsOn && payload is [5, <= 1, _, _]:
+                AutomaticEarDetectionUpdated?.Invoke(this, payload[1] == 1);
+                break;
+            case MsgIds.LRDETECT_SETTING_STATUS when msg.TargetModel == Models.BudsOn && payload is [<= 1]:
+                AutomaticEarDetectionUpdated?.Invoke(this, payload[0] == 1);
                 break;
         }
     }

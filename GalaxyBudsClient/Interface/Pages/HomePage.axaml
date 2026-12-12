@@ -7,6 +7,8 @@
              xmlns:pages="clr-namespace:GalaxyBudsClient.Interface.ViewModels.Pages"
              xmlns:i18N="clr-namespace:GalaxyBudsClient.Generated.I18N"
              xmlns:ext="clr-namespace:GalaxyBudsClient.Interface.MarkupExtensions"
+             xmlns:collections="clr-namespace:System.Collections;assembly=System.Runtime"
+             xmlns:specifications="clr-namespace:GalaxyBudsClient.Model.Specifications"
              mc:Ignorable="d" d:DesignWidth="800"
              x:Class="GalaxyBudsClient.Interface.Pages.HomePage"
              x:DataType="pages:HomePageViewModel"
@@ -29,7 +31,18 @@
                                              Content="{ext:Translate {x:Static i18N:Keys.MainpageNoise}}"
                                              Symbol="HeadphonesSoundWave"
                                              ActionSymbol="ChevronRight"
-                                             IsClickEnabled="True" />
+                                             IsClickEnabled="True">
+                    <Interaction.Behaviors>
+                        <ext:RequiresAnyFeatureBehavior>
+                            <ext:RequiresAnyFeatureBehavior.Features>
+                                <collections:ArrayList>
+                                    <specifications:Features>Anc</specifications:Features>
+                                    <specifications:Features>AmbientSound</specifications:Features>
+                                </collections:ArrayList>
+                            </ext:RequiresAnyFeatureBehavior.Features>
+                        </ext:RequiresAnyFeatureBehavior>
+                    </Interaction.Behaviors>
+                </controls:SettingsSymbolItem>
 
                 <controls:SettingsSymbolItem Name="Equalizer"
                                              Content="{ext:Translate {x:Static i18N:Keys.MainpageEqualizer}}"

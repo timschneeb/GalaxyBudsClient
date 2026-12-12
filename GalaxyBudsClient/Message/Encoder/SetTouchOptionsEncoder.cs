@@ -14,6 +14,6 @@ public class SetTouchOptionsEncoder : BaseMessageEncoder
         return new SppMessage(MsgIds.SET_TOUCHPAD_OPTION, MsgTypes.Request, [
             DeviceSpec.TouchMap.ToByte(LeftAction),
             DeviceSpec.TouchMap.ToByte(RightAction)
-        ]);
+        ], TargetModel);
     }
 }

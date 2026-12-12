@@ -229,7 +229,9 @@ namespace GalaxyBudsClient.Model
             [ModelMetadata(Name = "Galaxy Buds4", FwPattern = "SM-R540", BuildPrefix = "R540")]
             Buds4 = 12,
             [ModelMetadata(Name = "Galaxy Buds4 Pro", FwPattern = "SM-R640", BuildPrefix = "R640")]
-            Buds4Pro = 13
+            Buds4Pro = 13,
+            [ModelMetadata(Name = "Galaxy Buds On", FwPattern = "SM-U600", BuildPrefix = "U600")]
+            BudsOn = 14
         }
 
         [CompiledEnum]
@@ -298,7 +300,11 @@ namespace GalaxyBudsClient.Model
             
             [AssociatedModel(Models.Buds4Pro)] Buds4ProBlack = 359,
             [AssociatedModel(Models.Buds4Pro)] Buds4ProWhite = 360,
-            [AssociatedModel(Models.Buds4Pro)] Buds4ProApricot = 361
+            [AssociatedModel(Models.Buds4Pro)] Buds4ProApricot = 361,
+
+            [AssociatedModel(Models.BudsOn)] BudsOnBlack = 363,
+            [AssociatedModel(Models.BudsOn)] BudsOnWhite = 364,
+            [AssociatedModel(Models.BudsOn)] BudsOnBeige = 365
         }
 
         [CompiledEnum]
@@ -426,7 +432,9 @@ namespace GalaxyBudsClient.Model
             [IgnoreDataMember, LocalizableDescription(Keys.TouchoptionCustom)]
             OtherL,
             [IgnoreDataMember, LocalizableDescription(Keys.TouchoptionCustom)]
-            OtherR
+            OtherR,
+            [LocalizableDescription(Keys.Off)]
+            Off
         }
         
         public enum ClientDeviceTypes

@@ -281,6 +281,19 @@ public partial class FirmwarePageViewModel : SubPageViewModelBase
     
     private async Task BeginTransfer(FirmwareBinary binary)
     {
+        // The device can change while the confirmation dialog is open.
+        var model = DeviceMessageCache.Instance.DebugSku?.ModelFromSku() ?? BluetoothImpl.Instance.CurrentModel;
+        if (DeviceSpecHelper.FindByModel(model)?.Supports(Features.FirmwareUpdates) != true ||
+            binary.DetectedModel is { } target && target != model)
+        {
+            await new MessageBox
+            {
+                Title = Strings.FwSelectVerifyFail,
+                Description = Strings.FwSelectUnsupportedSelection
+            }.ShowAsync();
+            return;
+        }
+
         var dialog = new FirmwareUpdateDialog();
         await dialog.BeginTransfer(binary);
         await dialog.ShowAsync(true);
