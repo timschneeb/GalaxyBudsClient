@@ -78,6 +78,20 @@
                         <ext:RequiresFeatureBehavior Feature="AncNoiseReductionLevels" />
                     </Interaction.Behaviors>
                 </controls:SettingsSwitchItem>
+
+                <controls:SettingsSliderItem
+                    Content="{ext:Translate {x:Static i18N:Keys.NcAncStrength}}"
+                    Description="{Binding AncLevel, StringFormat='{}{0} / 5'}"
+                    Symbol="HeadphonesSoundWave"
+                    IsEnabled="{Binding IsAncEnabled}"
+                    Debounce="True"
+                    Minimum="1"
+                    Maximum="5"
+                    Value="{Binding AncLevel}">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="AncLevelSlider" />
+                    </Interaction.Behaviors>
+                </controls:SettingsSliderItem>
             </controls:SettingsGroup>
 
             <controls:SettingsGroup>
@@ -147,6 +161,17 @@
                     IsChecked="{Binding IsSirenDetectEnabled}">
                     <Interaction.Behaviors>
                         <ext:RequiresFeatureBehavior Feature="SirenDetect" />
+                    </Interaction.Behaviors>
+                </controls:SettingsSwitchItem>
+
+                <controls:SettingsSwitchItem
+                    Content="{ext:Translate {x:Static i18N:Keys.NcLoudSoundReduction}}"
+                    Description="{ext:Translate {x:Static i18N:Keys.NcLoudSoundReductionDescription}}"
+                    Symbol="ShieldCheckmark"
+                    IsEnabled="{Binding HasNoiseMonitorSettings}"
+                    IsChecked="{Binding IsLoudSoundReductionEnabled}">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="LoudSoundReduction" />
                     </Interaction.Behaviors>
                 </controls:SettingsSwitchItem>
             </controls:SettingsGroup>

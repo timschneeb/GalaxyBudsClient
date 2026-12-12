@@ -58,6 +58,87 @@ public class ExtendedStatusUpdateTests : MessageTests<ExtendedStatusUpdateDecode
         decoder.QuickLaunchAdvanced.Should().Be(2);
     }
 
+    [Test]
+    public void Decode_Tail_ReadsNoiseMonitor()
+    {
+        var message = SppMessage.Decode(GetTestData(Models.Buds4Pro, 4), Models.Buds4Pro, false);
+        message.Payload[57] = 1; // boost dialogue, skipped
+        message.Payload[58] = 0x0C; // loudness normalization, skipped (a real R640 reported 12 here)
+        message.Payload[60] = 1; // loud sound reduction
+        message.Payload[61] = 3; // adaptive response level
+
+        var decoder = (ExtendedStatusUpdateDecoder)message.CreateDecoder()!;
+
+        decoder.LoudSoundReductionEnabled.Should().BeTrue();
+        decoder.AdaptiveResponseLevel.Should().Be(3);
+    }
+
+    [TestCase((byte)0x00, false)]
+    [TestCase((byte)0x01, true)]
+    [TestCase((byte)0xFF, false)]
+    public void Decode_AdaptSound_OnlyEnabledForOne(byte value, bool expected)
+    {
+        var message = SppMessage.Decode(GetTestData(Models.Buds4Pro, 4), Models.Buds4Pro, false);
+        message.Payload[53] = value;
+
+        var decoder = (ExtendedStatusUpdateDecoder)message.CreateDecoder()!;
+
+        decoder.AdaptSoundEnabled.Should().Be(expected);
+    }
+
+    [Test]
+    public void Decode_Buds4_HasNoNoiseMonitorBytes()
+    {
+        // The Buds4 sends the same layout without the last two bytes
+        var payload = SppMessage.Decode(GetTestData(Models.Buds4Pro, 4), Models.Buds4Pro, false).Payload[..60];
+        payload[1] = 14;
+        payload[50] = 1;
+        payload[51] = 2;
+        payload[53] = 0xFF;
+        var message = new SppMessage(MsgIds.EXTENDED_STATUS_UPDATED, MsgTypes.Response, payload, Models.Buds4);
+
+        var decoder = (ExtendedStatusUpdateDecoder)message.CreateDecoder()!;
+
+        decoder.EarType.Should().Be(14);
+        decoder.AdaptiveVolumeEnabled.Should().BeTrue();
+        decoder.QuickLaunchAdvanced.Should().Be(2);
+        decoder.AdaptSoundEnabled.Should().BeFalse();
+        decoder.HotCommandVersion.Should().Be("1.1.0");
+        decoder.LoudSoundReductionEnabled.Should().BeFalse();
+        decoder.AdaptiveResponseLevel.Should().BeNull();
+    }
+
+    [Test]
+    public void IncompleteNoiseMonitorPairDoesNotDefaultTheResponseLevelToZero()
+    {
+        var message = SppMessage.Decode(GetTestData(Models.Buds4Pro, 4), Models.Buds4Pro, false);
+        message.Payload = message.Payload[..61];
+        message.Payload[60] = 1;
+
+        var decoder = (ExtendedStatusUpdateDecoder)message.CreateDecoder()!;
+
+        decoder.AdaptiveResponseLevel.Should().BeNull();
+        decoder.LoudSoundReductionEnabled.Should().BeFalse();
+    }
+
+    [TestCase(3, 0, false)]
+    [TestCase(0, 1, true)]
+    [TestCase(1, 255, false)]
+    public void Decode_VoiceBoostIsIndependentOfBeamforming(byte beamforming, byte voiceBoost, bool enabled)
+    {
+        var message = SppMessage.Decode(GetTestData(Models.Buds4Pro, 4), Models.Buds4Pro, false);
+        message.Payload[36] = beamforming;
+        message.Payload[37] = 14;
+        message.Payload[40] = voiceBoost;
+
+        var decoder = (ExtendedStatusUpdateDecoder)message.CreateDecoder()!;
+
+        decoder.AmbientBeamforming.Should().Be(beamforming);
+        decoder.CustomizeConversationBoost.Should().Be(enabled);
+        decoder.CustomizeNoiseReductionLevel.Should().Be(14);
+        decoder.HearingTestValue.Should().Be(voiceBoost);
+    }
+
     private static object[] _testCases =
     [
         new TestCase
@@ -142,8 +223,10 @@ public class ExtendedStatusUpdateTests : MessageTests<ExtendedStatusUpdateDecode
                 QuickLaunchAdvanced = 0,
                 AdaptiveVolumeEnabled = false,
                 SirenDetect = false,
-                AdaptSoundEnabled = true,
+                AdaptSoundEnabled = false,
                 HotCommandVersion = "1.1.0",
+                LoudSoundReductionEnabled = false,
+                AdaptiveResponseLevel = 1,
 
                 IsLeftCharging = false,
                 IsRightCharging = false,

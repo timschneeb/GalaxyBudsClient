@@ -57,7 +57,7 @@
                 </controls:SettingsSwitchItem>
             </controls:SettingsGroup>
 
-            <controls:SettingsGroup>
+            <controls:SettingsGroup IsEnabled="{Binding HasAmbientSettings}">
                 <Interaction.Behaviors>
                     <ext:RequiresFeatureBehavior Feature="AmbientCustomize" />
                 </Interaction.Behaviors>
@@ -104,9 +104,33 @@
                     Value="{Binding AmbientSoundTone}">
                     <Interaction.Behaviors>
                         <ext:LocalizationAwareSliderBehavior Converter="{StaticResource AmbientToneConverter}" />
+                        <ext:RequiresFeatureBehavior Feature="AmbientVoiceBoost" Not="True" />
                     </Interaction.Behaviors>
                 </controls:SettingsSliderItem>
 
+            </controls:SettingsGroup>
+
+            <controls:SettingsGroup IsEnabled="{Binding IsAmbientCustomizationEnabled}">
+                <Interaction.Behaviors>
+                    <ext:RequiresFeatureBehavior Feature="AmbientVoiceBoost" />
+                </Interaction.Behaviors>
+
+                <controls:SettingsSwitchItem
+                    Content="{ext:Translate {x:Static i18N:Keys.NcAsVoiceBoost}}"
+                    Description="{ext:Translate {x:Static i18N:Keys.NcAsVoiceBoostDescription}}"
+                    Symbol="PersonVoice"
+                    IsEnabled="{Binding IsWearingEarbud}"
+                    IsChecked="{Binding IsVoiceBoostEnabled}" />
+
+                <controls:SettingsSliderItem
+                    Content="{ext:Translate {x:Static i18N:Keys.NcAsNoiseReduction}}"
+                    Description="{Binding AmbientNoiseReduction, StringFormat='{}{0} / 14'}"
+                    Symbol="SoundWaveCircle"
+                    IsVisible="{Binding IsVoiceBoostEnabled}"
+                    IsEnabled="{Binding IsWearingEarbud}"
+                    Debounce="True"
+                    Maximum="14"
+                    Value="{Binding AmbientNoiseReduction}" />
             </controls:SettingsGroup>
 
         </StackPanel>

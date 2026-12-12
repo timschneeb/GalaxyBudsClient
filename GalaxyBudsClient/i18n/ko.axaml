@@ -451,8 +451,11 @@
     <sys:String x:Key="nc_header">소음 제어</sys:String>
     <sys:String x:Key="nc_anc_level">높은 민감도</sys:String>
     <sys:String x:Key="nc_anc_level_description">더 강한 액티브 노이즈 캔슬링 효과</sys:String>
+    <sys:String x:Key="nc_anc_strength">노이즈 캔슬링 강도</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction">큰 소음 줄이기</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction_description">주변 소리 듣기 모드에서 갑자기 큰 소리가 나면 소리를 줄여요.</sys:String>
     <sys:String x:Key="nc_ambient">주변 소리 듣기 맞춤 설정</sys:String>
-    <sys:String x:Key="nc_ambient_description">주변 소리 듣기 음색과와 크기 조절 (사용중인 버즈가 기능을 지원할 경우에 한하여)</sys:String>
+    <sys:String x:Key="nc_ambient_description">주변 소리 크기를 조절해요. 추가 설정은 이어버드 모델에 따라 달라요.</sys:String>
     <sys:String x:Key="nc_voicedetect">대화 감지</sys:String>
     <sys:String x:Key="nc_voicedetect_description">음성이 감지되면 주변 소리가 자동으로 켜지고 미디어 크기는 줄어들어 대화를 더 편하게 할 수 있어요.</sys:String>
     <sys:String x:Key="nc_voicedetect_timeout">대화 감지 만료 시간</sys:String>
@@ -460,10 +463,13 @@
 
     <!--Noise control >>> Ambient sound-->
     <sys:String x:Key="nc_as_header">주변 소리 듣기 설정</sys:String>
-    <sys:String x:Key="nc_as_custom">주변 소리 듣가 맞춤 설정</sys:String>
+    <sys:String x:Key="nc_as_custom">주변 소리 듣기 맞춤 설정</sys:String>
     <sys:String x:Key="nc_as_custom_volume_l">주변 소리 크기 (왼쪽)</sys:String>
     <sys:String x:Key="nc_as_custom_volume_r">주변 소리 크기 (오른쪽)</sys:String>
     <sys:String x:Key="nc_as_custom_tone">주변 소리 음색</sys:String>
+    <sys:String x:Key="nc_as_voice_boost">정면 목소리 키우기</sys:String>
+    <sys:String x:Key="nc_as_voice_boost_description">이어버드를 한쪽 이상 착용하고 통화가 끝난 뒤 조절하세요.</sys:String>
+    <sys:String x:Key="nc_as_noise_reduction">주변 소음 제거 강도</sys:String>
     <sys:String x:Key="nc_as_custom_tone_clear">또렷하게</sys:String>
     <sys:String x:Key="nc_as_custom_tone_soft">부드럽게</sys:String>
     <sys:String x:Key="nc_as_custom_tone_neutral">자연스럽게</sys:String>
@@ -484,6 +490,8 @@
     
 
     <!--Advanced page-->
+    <sys:String x:Key="adv_voice_commands">음성 명령</sys:String>
+    <sys:String x:Key="adv_voice_commands_desc">음성으로 음악 재생, 음량, 통화를 제어해요. 이어버드 언어는 {0}입니다.</sys:String>
     <sys:String x:Key="adv_header">고급 설정</sys:String>
     <sys:String x:Key="adv_required_firmware_later">{0} 또는 이후 버전</sys:String>
     <sys:String x:Key="adv_seamless">이어버드 끊김 없이 전환하기</sys:String>

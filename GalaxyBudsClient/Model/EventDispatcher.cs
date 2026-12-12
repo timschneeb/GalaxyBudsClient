@@ -36,7 +36,8 @@ public class EventDispatcher
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.Anc);
             case Event.SwitchAncSensitivity:
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.Anc)
-                       && BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncNoiseReductionLevels);
+                       && (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncNoiseReductionLevels)
+                           || BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncLevelSlider));
             case Event.SwitchAncOne:
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.NoiseControlsWithOneEarbud);
             case Event.ToggleDoubleEdgeTouch:

@@ -46,6 +46,15 @@
                     </Interaction.Behaviors>
                 </controls:SettingsSwitchItem>
 
+                <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvVoiceCommands}}"
+                                             Description="{Binding VoiceCommandsDescription}"
+                                             IsChecked="{Binding IsVoiceCommandsEnabled}"
+                                             Symbol="MicPulse">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="VoiceCommands" />
+                    </Interaction.Behaviors>
+                </controls:SettingsSwitchItem>
+
                 <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvSeamless}}"
                                              Description="{ext:Translate {x:Static i18N:Keys.AdvSeamlessDesc}}"
                                              IsChecked="{Binding IsSeamlessConnectionEnabled}"

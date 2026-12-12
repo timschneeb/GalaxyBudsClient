@@ -100,7 +100,7 @@ public enum MsgIds
     UNKNOWN_70 = 70,
     USAGE_REPORT_V2 = 71,
     EXTRA_CLEAR_SOUND_CALL = 72,
-    UNKNOWN_73 = 73,
+    NOISE_MONITOR_SET = 73, // Buds4 Pro: adaptive response level, loud sound reduction
     AGING_TEST_REPORT = 74,
     ACT_TEST_CMD = 75,
     UNKNOWN_76 = 76,

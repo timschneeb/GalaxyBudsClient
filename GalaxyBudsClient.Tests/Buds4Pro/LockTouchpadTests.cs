@@ -10,31 +10,31 @@ namespace GalaxyBudsClient.Tests.Buds4Pro;
 [TestFixture]
 public class LockTouchpadTests
 {
-    [Test]
-    public void Encoder_UsesOfficialBuds4Layout()
+    [TestCase(Models.Buds4)]
+    [TestCase(Models.Buds4Pro)]
+    public void Encoder_UsesOfficialAppBuds4Layout(Models model)
     {
         var message = new LockTouchpadEncoder
         {
-            TargetModel = Models.Buds4Pro,
+            TargetModel = model,
             TapOn = true,
             DoubleTapOn = false,
             TripleTapOn = true,
             HoldTapOn = false,
             DoubleTapCallOn = true,
             HoldTapCallOn = false,
-            SwipeOn = true,
-            Lighting = 2,
-            QuickLaunchAdvanced = 3
+            SwipeOn = true
         }.Encode();
 
-        // Reserved, master, single, double, triple, hold, call double,
-        // call hold, swipe, duplicate call double, lighting, quick launch
-        message.Payload.Should().Equal(0, 1, 1, 0, 1, 0, 1, 0, 1, 1, 2, 3);
+        message.TargetModel.Should().Be(model);
+        message.Payload.Should().Equal(1, 1, 0, 1, 0, 1, 0, 1, 1, 1);
     }
 
-    [Test]
-    public void Acknowledgement_ReadsOfficialTenByteLayout()
+    [TestCase(Models.Buds4)]
+    [TestCase(Models.Buds4Pro)]
+    public void Acknowledgement_ReadsEchoedRequestLayout(Models model)
     {
+        // The firmware echoes the request payload and forces the hold byte to 1
         var message = new SppMessage(MsgIds.UNIVERSAL_MSG_ID_ACKNOWLEDGEMENT, MsgTypes.Response,
         [
             (byte)MsgIds.LOCK_TOUCHPAD,
@@ -46,9 +46,9 @@ public class LockTouchpadTests
             1, // call double
             0, // call hold
             1, // swipe
-            2, // lighting
-            3  // quick launch
-        ], Models.Buds4Pro);
+            1, // quick launch
+            1  // unused
+        ], model);
 
         var decoder = (AcknowledgementDecoder)message.CreateDecoder()!;
         var ack = decoder.Parameters.Should().BeOfType<LockTouchpadAckParameter>().Subject;
@@ -60,8 +60,6 @@ public class LockTouchpadTests
         ack.ForCallDoubleTap.Should().BeTrue();
         ack.ForCallTouchAndHold.Should().BeFalse();
         ack.SwipeOn.Should().BeTrue();
-        ack.Lighting.Should().Be(2);
-        ack.QuickLaunchAdvanced.Should().Be(3);
         ack.SupportsAdvancedTouchLock.Should().BeTrue();
     }
 }

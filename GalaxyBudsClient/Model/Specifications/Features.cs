@@ -58,4 +58,8 @@ public enum Features
     AdaptiveEq,
     TouchpadLock,
     AdjustSoundSync,
+    LoudSoundReduction,
+    AncLevelSlider,
+    VoiceCommands,
+    AmbientVoiceBoost,
 }
