@@ -39,11 +39,12 @@ public partial class DevToolsView : UserControl
         HexEditor.FontFamily = monoFonts;
         
         DataContext = new DevToolsViewModel();
-        SendMsgId.ItemsSource = Enum.GetValues<MsgIds>().OrderBy(x => x.ToString()).ToList();
+        RefreshMessageIdSuggestions();
         // Default the message-type selector to Request so it doesn't require a pick every time
         SendMsgType.SelectedItem = MsgTypes.Request;
 
         ViewModel.PropertyChanged += OnPropertyChanged;
+        BluetoothImpl.Instance.Device.DeviceChanged += OnDeviceChanged;
         BluetoothImpl.Instance.NewDataReceived += OnNewDataReceived;
     }
 
@@ -53,20 +54,31 @@ public partial class DevToolsView : UserControl
         {
             case nameof(DevToolsViewModel.UseAlternativeProtocol):
                 SelectProtocol();
+                RefreshMessageIdSuggestions();
                 break;
         }
+    }
+
+    private void OnDeviceChanged(object? sender, Device? device) =>
+        Dispatcher.UIThread.Post(RefreshMessageIdSuggestions);
+
+    private void RefreshMessageIdSuggestions()
+    {
+        SendMsgId.IsDropDownOpen = false;
+        SendMsgId.ItemsSource = DeveloperMessageIds.GetSuggestions(BluetoothImpl.Instance.CurrentModel,
+            ViewModel.UseAlternativeProtocol);
     }
 
     private void SelectProtocol()
     {
         if(ViewModel.UseAlternativeProtocol)
         {
-            BluetoothImpl.Instance.NewDataReceivedAlternative += OnNewDataReceived;
+            BluetoothImpl.Instance.NewDataReceivedAlternative += OnNewDataReceivedAlternative;
             BluetoothImpl.Instance.NewDataReceived -= OnNewDataReceived;
         }
         else
         {
-            BluetoothImpl.Instance.NewDataReceivedAlternative -= OnNewDataReceived;
+            BluetoothImpl.Instance.NewDataReceivedAlternative -= OnNewDataReceivedAlternative;
             BluetoothImpl.Instance.NewDataReceived += OnNewDataReceived;
         }
         
@@ -77,10 +89,18 @@ public partial class DevToolsView : UserControl
         ViewModel.MsgTableDataView.Refresh();
     }
 
-    private void OnNewDataReceived(object? sender, byte[] raw)
+    private void OnNewDataReceived(object? sender, byte[] raw) => AddReceivedData(raw, alternative: false);
+
+    private void OnNewDataReceivedAlternative(object? sender, byte[] raw) => AddReceivedData(raw, alternative: true);
+
+    private void AddReceivedData(byte[] raw, bool alternative)
     {
+        var model = BluetoothImpl.Instance.CurrentModel;
         Dispatcher.UIThread.Post(() =>
-        { 
+        {
+            if (ViewModel.UseAlternativeProtocol != alternative)
+                return;
+
             try
             {
                 HexEditor.Document ??= new InMemoryBinaryDocument();
@@ -90,10 +110,8 @@ public partial class DevToolsView : UserControl
                     HexEditor.Caret.Location = new BitLocation(HexEditor.Document.Length - 1);
                 HexEditor.HexView.InvalidateVisualLines();
 
-                var msg = SppMessage.Decode(raw, BluetoothImpl.Instance.CurrentModel,
-                    ViewModel.UseAlternativeProtocol);
-                var holder = ViewModel.UseAlternativeProtocol ? 
-                    new MessageViewHolder(new SppAlternativeMessage(msg)) : new MessageViewHolder(msg);
+                var msg = SppMessage.Decode(raw, model, alternative);
+                var holder = CreateMessageRow(msg, alternative);
                 
                 ViewModel.MsgTableDataSource.Add(holder);
                 ViewModel.MsgTableDataView.Refresh();
@@ -105,13 +123,17 @@ public partial class DevToolsView : UserControl
         });
     }
 
+    private static MessageViewHolder CreateMessageRow(SppMessage message, bool alternative) =>
+        alternative ? new MessageViewHolder(new SppAlternativeMessage(message)) : new MessageViewHolder(message);
+
     protected override void OnUnloaded(RoutedEventArgs e)
     {
         // Remove every handler added in the ctor / SelectProtocol — otherwise, if the view is
         // unloaded while the alternative protocol is active, NewDataReceivedAlternative (and the
         // VM PropertyChanged) keep this dead view alive on the BluetoothImpl singleton.
         BluetoothImpl.Instance.NewDataReceived -= OnNewDataReceived;
-        BluetoothImpl.Instance.NewDataReceivedAlternative -= OnNewDataReceived;
+        BluetoothImpl.Instance.NewDataReceivedAlternative -= OnNewDataReceivedAlternative;
+        BluetoothImpl.Instance.Device.DeviceChanged -= OnDeviceChanged;
         ViewModel.PropertyChanged -= OnPropertyChanged;
 
         HexEditor.Document = null;
@@ -139,18 +161,15 @@ public partial class DevToolsView : UserControl
 
     private void SendMsg_Click(object? sender, RoutedEventArgs e)
     {
-        // AutoCompleteBox only sets SelectedItem when a dropdown suggestion is committed;
-        // typed or edited text must be parsed from Text to avoid null/stale SelectedItem.
-        MsgIds? msgId = Enum.TryParse<MsgIds>(SendMsgId.Text?.Trim() ?? "", ignoreCase: true, out var parsedMsgId)
-            ? parsedMsgId
-            : SendMsgId.SelectedItem as MsgIds?;
+        var alternative = ViewModel.UseAlternativeProtocol;
+        var msgId = DeveloperMessageIds.Parse(SendMsgId.Text, BluetoothImpl.Instance.CurrentModel, alternative);
 
         if (msgId == null || SendMsgType.SelectedItem == null)
         {
             _ = new MessageBox
             {
                 Title = "Error", 
-                Description = "Please fill all fields out."
+                Description = msgId == null ? "Enter a valid message ID or select a suggestion." : "Select a message type."
             }.ShowAsync(this);
             return;
         }
@@ -170,7 +189,7 @@ public partial class DevToolsView : UserControl
             return;
         }
 
-        if (ViewModel.UseAlternativeProtocol)
+        if (alternative)
         {
             var msg = new SppAlternativeMessage(msgId.Value,
                 payload,
@@ -238,8 +257,9 @@ public partial class DevToolsView : UserControl
         {
             try
             {
-                foreach (var m in SppMessage.DecodeRawChunk([..content], result.Model, ViewModel.UseAlternativeProtocol))
-                    ViewModel.MsgTableDataSource.Add(new MessageViewHolder(m));
+                var alternative = ViewModel.UseAlternativeProtocol;
+                foreach (var m in SppMessage.DecodeRawChunk([..content], result.Model, alternative))
+                    ViewModel.MsgTableDataSource.Add(CreateMessageRow(m, alternative));
                 ViewModel.MsgTableDataView.Refresh();
             }
             catch (InvalidPacketException ex)

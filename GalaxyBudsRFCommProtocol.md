@@ -276,6 +276,8 @@ These SPP payloads apply to R640XXU0AZD2. All offsets below count from zero with
 
 For `0x82`, preserve every field the user did not change. Each ear has a volume range of 0 to 4. Front voice boost is active when [40] equals 1 and the background noise reduction range is 0 to 14. The firmware fixes the tone at 2 and omits it from this request. R540XXU0AZK2 acknowledges this command without applying the settings.
 
+The [developer tools lookup table](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses the firmware name for each model. For example, `0xFA` is `DEBUG_ADAPTIVE_ANC` on R540 and U600 and `DEBUG_AUDIO_FEATURE` on R640. A table entry alone does not establish that a device implements the operation.
+
 ## Galaxy Buds On (SM-U600)
 
 U600XXU0AZK4 uses the shared SPP service `2e73a4ad-332d-41fc-90e2-16bef06523f2`. The device ID is the final two bytes of `d908aab5-7a90-4cbe-8641-86a553dbXXXX` in big-endian order. The U600 IDs are `016B`, `016C` and `016D`.

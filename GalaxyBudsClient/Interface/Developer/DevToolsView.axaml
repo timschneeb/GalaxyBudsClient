@@ -117,7 +117,9 @@
                                 <AutoCompleteBox Name="SendMsgId"
                                                  HorizontalAlignment="Stretch"
                                                  PlaceholderText="Search message ID"
+                                                 ToolTip.Tip="You can enter a client message name, decimal ID, or hex ID. To use a firmware name, select the suggestion with its ID."
                                                  FilterMode="Contains"
+                                                 IsTextCompletionEnabled="False"
                                                  MinimumPrefixLength="0"
                                                  MaxDropDownHeight="400" />
                             </DockPanel>
