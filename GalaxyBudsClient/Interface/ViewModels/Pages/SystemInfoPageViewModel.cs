@@ -29,25 +29,28 @@ public partial class SystemInfoPageViewModel : SubPageViewModelBase
         Loc.LanguageUpdated += RequestData;
     }
 
-    private void OnVersionInfoResponse(object? sender, DebugModeVersionDecoder? e)
+    private void OnVersionInfoResponse(object? sender, DebugModeVersionDecoder? e) =>
+        UpdateVersionInfo(e, DeviceMessageCache.Instance.DebugGetAllData);
+
+    private void UpdateVersionInfo(DebugModeVersionDecoder? versionInfo, DebugGetAllDataDecoder? debugInfo)
     {
-        if (e is not null)
+        if (versionInfo is not null)
         {
             HwVersion =
-                $"{Strings.Left}: {e.LeftHardwareVersion ?? Unknown}, {Strings.Right}: {e.RightHardwareVersion ?? Unknown}";
+                $"{Strings.Left}: {versionInfo.LeftHardwareVersion ?? Unknown}, {Strings.Right}: {versionInfo.RightHardwareVersion ?? Unknown}";
             SwVersion =
-                $"{Strings.Left}: {e.LeftSoftwareVersion ?? Unknown}, {Strings.Right}: {e.RightSoftwareVersion ?? Unknown}";
+                $"{Strings.Left}: {versionInfo.LeftSoftwareVersion ?? Unknown}, {Strings.Right}: {versionInfo.RightSoftwareVersion ?? Unknown}";
             TouchSwVersion =
-                $"{Strings.Left}: {e.LeftTouchSoftwareVersion ?? Unknown}, {Strings.Right}: {e.RightTouchSoftwareVersion ?? Unknown}";
+                $"{Strings.Left}: {versionInfo.LeftTouchSoftwareVersion ?? Unknown}, {Strings.Right}: {versionInfo.RightTouchSoftwareVersion ?? Unknown}";
         }
 
         // Fallback to GET_ALL_DATA if the version info is incomplete
-        if(e is null or { LeftTouchSoftwareVersion: "0", RightTouchSoftwareVersion: "0" })
-            TouchSwVersion = DeviceMessageCache.Instance.DebugGetAllData?.TouchSoftwareVersion ?? Unknown;
-        if(e is null or { LeftHardwareVersion: "rev0.0", RightHardwareVersion: "rev0.0" })
-            HwVersion = DeviceMessageCache.Instance.DebugGetAllData?.HardwareVersion ?? Unknown;
-        if(e is null || (e.LeftSoftwareVersion?.StartsWith('R') != true && e.RightSoftwareVersion?.StartsWith('R') != true))
-            SwVersion = DeviceMessageCache.Instance.DebugGetAllData?.SoftwareVersion ?? Unknown;
+        if (versionInfo is null or { LeftTouchSoftwareVersion: "0", RightTouchSoftwareVersion: "0" })
+            TouchSwVersion = debugInfo?.TouchSoftwareVersion ?? Unknown;
+        if (versionInfo is null or { LeftHardwareVersion: "rev0.0", RightHardwareVersion: "rev0.0" })
+            HwVersion = debugInfo?.HardwareVersion ?? Unknown;
+        if (versionInfo?.HasSoftwareVersion != true)
+            SwVersion = debugInfo?.SoftwareVersion ?? Unknown;
     }
 
     private void OnDebugSerialNumberReceived(object? sender, CradleSerialNumberDecoder e)
@@ -93,10 +96,10 @@ public partial class SystemInfoPageViewModel : SubPageViewModelBase
             ? string.Format(Strings.SystemBtaddrTemplate, e.LocalBluetoothAddress ?? Unknown, e.PeerBluetoothAddress ?? Unknown)
             : Unknown;
 
-        // Buds3 and up don't respond to VERSION_INFO. Force load the info from GET_ALL_DEBUG by passing a null object
+        // Buds3 and later models report version details in DEBUG_GET_ALL_DATA.
         if (BluetoothImpl.Instance.CurrentModel >= Models.Buds3)
         {
-            OnVersionInfoResponse(this, null);
+            UpdateVersionInfo(null, e);
         }
     }
     
@@ -113,7 +116,8 @@ public partial class SystemInfoPageViewModel : SubPageViewModelBase
         
         await BluetoothImpl.Instance.SendRequestAsync(MsgIds.DEBUG_SERIAL_NUMBER);
         await BluetoothImpl.Instance.SendRequestAsync(MsgIds.DEBUG_GET_ALL_DATA);
-        await BluetoothImpl.Instance.SendRequestAsync(MsgIds.VERSION_INFO);
+        if (BluetoothImpl.Instance.CurrentModel != Models.BudsOn)
+            await BluetoothImpl.Instance.SendRequestAsync(MsgIds.VERSION_INFO);
     }
     
     public override void OnNavigatedTo() => RequestData();

@@ -16,6 +16,7 @@ using GalaxyBudsClient.Interface.Services;
 using GalaxyBudsClient.Interface.ViewModels;
 using GalaxyBudsClient.Interface.ViewModels.Pages;
 using GalaxyBudsClient.Model.Config;
+using GalaxyBudsClient.Model.Specifications;
 using GalaxyBudsClient.Platform;
 using GalaxyBudsClient.Utils.Interface;
 using Serilog;
@@ -118,6 +119,7 @@ public partial class MainView : UserControl
             return;
 
         Loc.LanguageUpdated += OnLanguageUpdated;
+        BluetoothImpl.Instance.Device.DeviceChanged += OnDeviceChanged;
         Settings.MainSettingsPropertyChanged += OnMainSettingsPropertyChanged;
         _staticEventsSubscribed = true;
     }
@@ -128,6 +130,7 @@ public partial class MainView : UserControl
             return;
 
         Loc.LanguageUpdated -= OnLanguageUpdated;
+        BluetoothImpl.Instance.Device.DeviceChanged -= OnDeviceChanged;
         Settings.MainSettingsPropertyChanged -= OnMainSettingsPropertyChanged;
         _staticEventsSubscribed = false;
     }
@@ -206,8 +209,20 @@ public partial class MainView : UserControl
         }
     }
     
+    private void OnDeviceChanged(object? sender, Device? device) => Dispatcher.UIThread.Post(CheckSetupWizardState);
+
     private void CheckSetupWizardState()
     {
+        var spec = BluetoothImpl.Instance.DeviceSpec;
+        bool IsSupported(object? page) => page switch
+        {
+            NoiseControlPageViewModel => spec.Supports(Features.Anc) || spec.Supports(Features.AmbientSound),
+            AmbientCustomizePageViewModel => spec.Supports(Features.AmbientSound),
+            SpatialAudioPageViewModel => spec.Supports(Features.SpatialSensor),
+            FirmwarePageViewModel => spec.Supports(Features.FirmwareUpdates),
+            _ => true
+        };
+
         foreach (var item in NavView.MenuItemsSource)
         {
             if(item is not FANavigationViewItem nvi)
@@ -216,7 +231,7 @@ public partial class MainView : UserControl
             if(nvi.Tag is WelcomePageViewModel)
                 nvi.IsVisible = ViewModel?.IsInSetupWizard == true;
             else
-                nvi.IsVisible = ViewModel?.IsInSetupWizard == false;
+                nvi.IsVisible = ViewModel?.IsInSetupWizard == false && IsSupported(nvi.Tag);
         }
         
         foreach (var item in NavView.FooterMenuItemsSource)
@@ -232,7 +247,8 @@ public partial class MainView : UserControl
         {
             NavigationService.Instance.Navigate(typeof(WelcomePageViewModel));
         }
-        else if (ViewModel?.IsInSetupWizard == false && CurrentPageViewModel is WelcomePageViewModel)
+        else if (ViewModel?.IsInSetupWizard == false &&
+                 (CurrentPageViewModel is WelcomePageViewModel || !IsSupported(CurrentPageViewModel)))
         {
             NavigationService.Instance.Navigate(typeof(HomePageViewModel));
         }

@@ -62,4 +62,6 @@ public enum Features
     AncLevelSlider,
     VoiceCommands,
     AmbientVoiceBoost,
+    AutomaticEarDetection,
+    TouchHoldVolume,
 }

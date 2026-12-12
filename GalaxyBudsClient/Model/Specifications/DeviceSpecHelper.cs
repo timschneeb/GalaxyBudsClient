@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using GalaxyBudsClient.Model.Constants;
 using GalaxyBudsClient.Platform.Model;
-using Serilog;
 
 namespace GalaxyBudsClient.Model.Specifications;
 
@@ -27,55 +26,37 @@ public static class DeviceSpecHelper
         Specs.Add(new BudsCoreDeviceSpec());
         Specs.Add(new Buds4ProDeviceSpec());
         Specs.Add(new Buds4DeviceSpec());
+        Specs.Add(new BudsOnDeviceSpec());
     }
     
     public static IDeviceSpec? FindByDevice(BluetoothDevice device)
     {
-        if (device.ServiceUuids != null)
+        const string deviceIdPrefix = "d908aab5-7a90-4cbe-8641-86a553db";
+        var services = device.ServiceUuids ?? [];
+        var hasDeviceId = false;
+        foreach (var service in services)
         {
-            // If the device has this SPP service (>= Buds2), it can be renamed, so we can't rely on the name
-            if(device.ServiceUuids.Any(x => x == Uuids.SppNew))
-            {
-                const string deviceIdPrefix = "d908aab5-7a90-4cbe-8641-86a553db";
-                var deviceIdHex = device.ServiceUuids
-                    .Select(s => s.ToString("D"))
-                    .FirstOrDefault(s => s.StartsWith(deviceIdPrefix))?
-                    .Replace(deviceIdPrefix, string.Empty);
+            // The last two bytes are a big-endian device ID, even on renamed buds.
+            var uuid = service.ToString("D");
+            if (!uuid.StartsWith(deviceIdPrefix, StringComparison.Ordinal))
+                continue;
 
-                if (deviceIdHex != null)
-                {
-                    try
-                    {
-                        var deviceIdBytes = Enumerable.Range(0, deviceIdHex.Length)
-                            .Where(x => x % 2 == 0)
-                            .Select(x => Convert.ToByte(deviceIdPrefix.Substring(x, 2), 16))
-                            .ToArray();
-
-                        // Check based on DeviceManager.getWearableDeviceFromBudsUUID() from the Wearable container app
-                        if (((DeviceIds)BitConverter.ToInt32(deviceIdBytes)).GetAssociatedModel() is Models model)
-                        {
-                            return FindByModel(model);
-                        }
-                    }
-                    catch (Exception e)
-                    {
-                        Log.Error(e, "Failed to parse device ID from SPP service UUID {Uuid}", deviceIdHex);
-                    }
-                }
-                else if(device.ServiceUuids.Any(x => x == Uuids.Handsfree) && device.ServiceUuids.Any(x => x == Uuids.LeAudio))
-                {
-                    return FindByModel(Models.Buds2Pro);
-                }
-                else
-                {
-                    // Likely Buds2
-                    return FindByModel(Models.Buds2);
-                }
-            }
+            hasDeviceId = true;
+            var id = (DeviceIds)Convert.ToUInt16(uuid[deviceIdPrefix.Length..], 16);
+            if (id.GetAssociatedModel() is Models model)
+                return FindByModel(model);
         }
-        
-        // Fallback: use the device name
-        return Specs.FirstOrDefault(spec => device.Name.Contains(spec.DeviceBaseName));
+
+        if (device.Name.Contains("Galaxy Able", StringComparison.OrdinalIgnoreCase))
+            return FindByModel(Models.BudsOn);
+
+        var named = Specs.FirstOrDefault(spec => device.Name.Contains(spec.DeviceBaseName, StringComparison.OrdinalIgnoreCase));
+        if (named != null || hasDeviceId || !services.Contains(Uuids.SppNew))
+            return named;
+
+        // Older renamed devices may advertise only the shared SPP service.
+        return FindByModel(services.Contains(Uuids.Handsfree) && services.Contains(Uuids.LeAudio)
+            ? Models.Buds2Pro : Models.Buds2);
     }
         
     public static IDeviceSpec? FindByModel(Models model)

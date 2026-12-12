@@ -18,6 +18,11 @@ public class DebugModeVersionDecoder : BaseMessageDecoder
     public string? LeftTouchSoftwareVersion { get; }
     public string? RightTouchSoftwareVersion { get; }
 
+    internal bool HasSoftwareVersion =>
+        TargetModel.GetModelMetadataAttribute()?.BuildPrefix is { Length: > 0 } prefix &&
+        (LeftSoftwareVersion?.StartsWith(prefix, System.StringComparison.Ordinal) == true ||
+         RightSoftwareVersion?.StartsWith(prefix, System.StringComparison.Ordinal) == true);
+
     public DebugModeVersionDecoder(SppMessage msg) : base(msg)
     {
         var l1 = (msg.Payload[0] & 240) >> 4;
@@ -49,7 +54,7 @@ public class DebugModeVersionDecoder : BaseMessageDecoder
                 (swRelVerIndex & 255).ToString("X") : _swRelVer[swRelVerIndex - 16];
         }
         
-        var pre = TargetModel.GetModelMetadataAttribute()?.BuildPrefix.TrimStart('R') ?? "???";
-        return "R" + pre + "XX" + swVar + "0A" + _swYear[swYearIndex] + _swMonth[swMonthIndex] + swRelVarString;
+        var prefix = TargetModel.GetModelMetadataAttribute()?.BuildPrefix ?? "R???";
+        return prefix + "XX" + swVar + "0A" + _swYear[swYearIndex] + _swMonth[swMonthIndex] + swRelVarString;
     }
 }

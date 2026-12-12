@@ -38,6 +38,9 @@
             </controls:SettingsGroup>
 
             <controls:SettingsGroup>
+                <Interaction.Behaviors>
+                    <ext:RequiresFeatureBehavior Feature="TouchHoldVolume" Not="True" />
+                </Interaction.Behaviors>
                 <controls:SettingsGroup.IsEnabled>
                     <MultiBinding Converter="{x:Static BoolConverters.And}">
                         <Binding Path="!IsTouchpadLocked" />
@@ -152,7 +155,7 @@
                 
                 <controls:SettingsSwitchItem
                     Content="{ext:Translate {x:Static i18N:Keys.TouchpadGestureHold}}"
-                    Description="{ext:Translate {x:Static i18N:Keys.TouchpadGestureHoldDesc}}"
+                    Description="{Binding HoldGestureDescription}"
                     Symbol="TapSingle"
                     IsChecked="{Binding IsHoldGestureEnabled}">
                     <Interaction.Behaviors>

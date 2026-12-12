@@ -11,6 +11,7 @@ using GalaxyBudsClient.Model.Constants;
 using GalaxyBudsClient.Model.Specifications;
 using GalaxyBudsClient.Platform;
 using GalaxyBudsClient.Utils.Interface;
+using ReactiveUI;
 
 namespace GalaxyBudsClient.Interface.ViewModels.Pages;
 
@@ -22,6 +23,9 @@ public partial class AdvancedPageViewModel : MainPageViewModelBase
     {
         SppMessageReceiver.Instance.ExtendedStatusUpdate += OnExtendedStatusUpdate;
         SppMessageReceiver.Instance.VoiceCommandsUpdated += (_, enabled) => SyncSettings(() => IsVoiceCommandsEnabled = enabled);
+        SppMessageReceiver.Instance.AutomaticEarDetectionUpdated += (_, enabled) => SyncSettings(() => IsAutomaticEarDetectionEnabled = enabled);
+        DeviceMessageCache.Instance.Cleared += () => HasEarDetectionSetting = false;
+        BluetoothImpl.Instance.Device.DeviceChanged += (_, _) => this.RaisePropertyChanged(nameof(ShowAutoPause));
         Loc.LanguageUpdated += UpdateVoiceCommandsDescription;
         PropertyChanged += OnPropertyChanged;
     }
@@ -30,12 +34,15 @@ public partial class AdvancedPageViewModel : MainPageViewModelBase
     {
         SyncSettings(() =>
         {
-            if (e.TargetModel == Models.Buds4Pro)
+            if (e.TargetModel is Models.Buds4Pro or Models.BudsOn)
             {
                 _voiceLanguage = e.HotCommandLanguage;
                 UpdateVoiceCommandsDescription();
                 IsVoiceCommandsEnabled = e.HotCommandEnabled;
             }
+            HasEarDetectionSetting = e.AutomaticEarDetection.HasValue;
+            IsAutomaticEarDetectionEnabled = e.AutomaticEarDetection == true;
+            IsAutoPauseEnabled = e.AutoPauseResume;
             IsSidetoneEnabled = e.SideToneEnabled;
             IsPassthroughEnabled = e.RelieveAmbient;
             IsSeamlessConnectionEnabled = e.SeamlessConnectionEnabled;
@@ -68,6 +75,13 @@ public partial class AdvancedPageViewModel : MainPageViewModelBase
 
         switch (e.PropertyName)
         {
+            case nameof(IsAutomaticEarDetectionEnabled) when HasEarDetectionSetting &&
+                BluetoothImpl.Instance.DeviceSpec.Supports(Features.AutomaticEarDetection):
+                await BluetoothImpl.Instance.SendRequestAsync(MsgIds.LRDETECT_SETTING_STATUS, IsAutomaticEarDetectionEnabled);
+                break;
+            case nameof(IsAutoPauseEnabled) when ShowAutoPause:
+                await BluetoothImpl.Instance.SendRequestAsync(MsgIds.PAUSE_MEDIA_WHEN_ONE_BUD_REMOVED, IsAutoPauseEnabled);
+                break;
             case nameof(IsVoiceCommandsEnabled) when BluetoothImpl.Instance.DeviceSpec.Supports(Features.VoiceCommands):
                 await BluetoothImpl.Instance.SendAsync(new VoiceCommandsEncoder { Enabled = IsVoiceCommandsEnabled });
                 break;
@@ -100,6 +114,12 @@ public partial class AdvancedPageViewModel : MainPageViewModelBase
     ];
     private byte _voiceLanguage = byte.MaxValue;
     private bool _syncingSettings;
+    [Reactive] private bool _hasEarDetectionSetting;
+    [Reactive] private bool _isAutomaticEarDetectionEnabled;
+    // Models with one-earbud noise controls already show auto pause on that page.
+    public bool ShowAutoPause => BluetoothImpl.Instance.DeviceSpec.Supports(Features.AutoPauseResume) &&
+                                 !BluetoothImpl.Instance.DeviceSpec.Supports(Features.NoiseControlsWithOneEarbud);
+    [Reactive] private bool _isAutoPauseEnabled;
     [Reactive] private bool _isVoiceCommandsEnabled;
     [Reactive] private string _voiceCommandsDescription = string.Empty;
     [Reactive] private bool _isSeamlessConnectionEnabled;

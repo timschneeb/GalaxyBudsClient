@@ -43,11 +43,13 @@ public class LockTouchpadEncoder : BaseMessageEncoder
         using var stream = new MemoryStream();
         var writer = new BinaryWriter(stream);
 
-        writer.Write(!LockAll);
+        // U600 accepts the seven-byte desktop layout and forces master and hold on.
+        // The volume hold action is enabled or disabled separately with 0x92.
+        writer.Write(TargetModel == Models.BudsOn || !LockAll);
         writer.Write(TapOn);
         writer.Write(DoubleTapOn);
         writer.Write(TripleTapOn);
-        writer.Write(HoldTapOn);
+        writer.Write(TargetModel == Models.BudsOn || HoldTapOn);
 
         if (DeviceSpec.Supports(Features.AdvancedTouchLockForCalls))
         {
