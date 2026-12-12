@@ -35,6 +35,29 @@ Skipped for now; only used for large data transmissions (e.g. Firmware OTA, Core
 
 ## Messages
 
+### SPP names in developer tools
+
+The same ID can have different names across models. For example, `0xB2` is `SET_HA_NS` on Buds3, `SET_HA_GAIN` on Buds3 FE and `HA_GAIN` on Buds4. A name alone does not indicate that the device handles the message.
+
+The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses one reference build per model, regardless of the connected firmware version. The builds below come from the [firmware archive](https://github.com/timschneeb/galaxy-buds-firmware-archive/tree/d9c720d3d258071a37366bde8358e8ed01027bb0) and Samsung FOTA for SM-U600. Where no TWU name table was found, [the client](GalaxyBudsClient/Interface/Developer/DeveloperMessageIds.cs) uses labels verified in the corresponding Samsung Android manager. Other IDs keep their client names.
+
+| Model | Reference build | Name source |
+| --- | --- | --- |
+| Buds | R170XXU0ATG1 | Android manager 2.1.26031351 |
+| Buds+ | R175XXU0AUK1 | Android manager 6.0.26031351 |
+| Buds Live | R180XXU0AVJ1 | Android manager 6.0.26031351 |
+| Buds Pro | R190XXU0AVF1 | Android manager 6.0.26031351 |
+| Buds2 | R177XXU0AYF1 | TWU |
+| Buds2 Pro | R510XXU0AZK1 | TWU |
+| Buds FE | R400NXXU0AYF1 | TWU |
+| Buds Core | R410XXU0AYI2 | Android manager 8.5.26070351 |
+| Buds3 | R530XXU0AZK1 | TWU |
+| Buds3 Pro | R630XXU0AZG2 | TWU |
+| Buds3 FE | R420XXU0AZC1 | TWU |
+| Buds4 | R540XXU0AZK2 | TWU |
+| Buds4 Pro | R640XXU0AZD2 | TWU |
+| Buds On | U600XXU0AZK4 | TWU |
+
 ### Send
 
 #### MSG_ID_UPDATE_TIME
@@ -275,8 +298,6 @@ These SPP payloads apply to R640XXU0AZD2. All offsets below count from zero with
 | `0x83` ANC strength | Level from 0 to 4 | [24] holds the level. The UI displays 1 to 5. |
 
 For `0x82`, preserve every field the user did not change. Each ear has a volume range of 0 to 4. Front voice boost is active when [40] equals 1 and the background noise reduction range is 0 to 14. The firmware fixes the tone at 2 and omits it from this request. R540XXU0AZK2 acknowledges this command without applying the settings.
-
-The [developer tools lookup table](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses the firmware name for each model. For example, `0xFA` is `DEBUG_ADAPTIVE_ANC` on R540 and U600 and `DEBUG_AUDIO_FEATURE` on R640. A table entry alone does not establish that a device implements the operation.
 
 ## Galaxy Buds On (SM-U600)
 
