@@ -58,7 +58,7 @@ public class AcknowledgementDecoder : BaseMessageDecoder
                     Parameters = new TouchAndHoldNoiseControlsAckParameter(reader);
                     break;
                 case MsgIds.CUSTOMIZE_AMBIENT_SOUND:
-                    Parameters = new CustomizeSoundAckParameter(reader);
+                    Parameters = new CustomizeSoundAckParameter(reader, msg.TargetModel);
                     break;
                 case MsgIds.LOCK_TOUCHPAD:
                     Parameters = new LockTouchpadAckParameter(reader, msg.TargetModel);

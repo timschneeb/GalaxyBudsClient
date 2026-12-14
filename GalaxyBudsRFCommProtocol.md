@@ -259,6 +259,19 @@ Generic response. Android app always sends a time update if received.
 
 [UNCHECKED] If byte 0 corresponds to 112, then we're looking at the response message of a manual MainConnection change. In this case, byte 2 describes which earpiece is declared as the main connection 0 (R) or 1 (L).
 
+## Galaxy Buds4 Pro controls
+
+These SPP payloads apply to R640XXU0AZD2. All offsets below count from zero within the extended status payload, excluding the message ID. Each request field occupies one byte.
+
+| SPP ID | Request fields in wire order | Extended status |
+| --- | --- | --- |
+| `0x49` Loud sound reduction | Response level, enabled, `0` | Preserve the level from [61]. The switch is at [60]. |
+| `0x64` Voice commands | `1`, enabled | [47] is the switch. [48] identifies the installed language. |
+| `0x82` Custom ambient sound | Enabled, left, right, beamforming, front voice boost, background noise reduction | [29], high and low nibbles of [30], [36], [40], [37] |
+| `0x83` ANC strength | Level from 0 to 4 | [24] holds the level. The UI displays 1 to 5. |
+
+For `0x82`, preserve every field the user did not change. Each ear has a volume range of 0 to 4. Front voice boost is active when [40] equals 1 and the background noise reduction range is 0 to 14. The firmware fixes the tone at 2 and omits it from this request. R540XXU0AZK2 acknowledges this command without applying the settings.
+
 ## Other notes
 
 * (Extended) Status Update requires (?) RESP with result code

@@ -308,6 +308,7 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         {
             Disconnected?.Invoke(this, "User requested disconnect while alt mode enabled");
             IsConnected = false;
+            DeviceMessageCache.Instance.Clear();
             return;
         }
         if (alternative && !AlternativeModeEnabled)
@@ -338,6 +339,7 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
             {
                 IsConnected = false;
                 Disconnected?.Invoke(this, "User requested disconnect");
+                DeviceMessageCache.Instance.Clear();
             }
             LastErrorMessage = string.Empty;
         }

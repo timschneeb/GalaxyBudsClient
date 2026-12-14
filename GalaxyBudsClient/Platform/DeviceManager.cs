@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using GalaxyBudsClient.Message;
 using GalaxyBudsClient.Model.Config;
 
 namespace GalaxyBudsClient.Platform;
@@ -13,8 +14,12 @@ public class DeviceManager
         get => _current;
         set
         {
+            // Initial selection also runs while BluetoothImpl is being constructed.
+            var replacingDevice = _current != null && _current != value;
             _current = value;
             Settings.Data.LastDeviceMac = value?.MacAddress;
+            if (replacingDevice)
+                DeviceMessageCache.Instance.Clear();
             DeviceChanged?.Invoke(this, value);
         }
     }
