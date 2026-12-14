@@ -39,7 +39,7 @@ Skipped for now; only used for large data transmissions (e.g. Firmware OTA, Core
 
 The same ID can have different names across models. For example, `0xB2` is `SET_HA_NS` on Buds3, `SET_HA_GAIN` on Buds3 FE and `HA_GAIN` on Buds4. A name alone does not indicate that the device handles the message.
 
-The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses one reference build per model, regardless of the connected firmware version. The builds below come from the [firmware archive](https://github.com/timschneeb/galaxy-buds-firmware-archive/tree/d9c720d3d258071a37366bde8358e8ed01027bb0). Where no TWU name table was found, [the client](GalaxyBudsClient/Interface/Developer/DeveloperMessageIds.cs) uses labels verified in the corresponding Samsung Android manager. Other IDs keep their client names.
+The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses one reference build per model, regardless of the connected firmware version. The builds below come from the [firmware archive](https://github.com/timschneeb/galaxy-buds-firmware-archive/tree/d9c720d3d258071a37366bde8358e8ed01027bb0) and Samsung FOTA for SM-U600. Where no TWU name table was found, [the client](GalaxyBudsClient/Interface/Developer/DeveloperMessageIds.cs) uses labels verified in the corresponding Samsung Android manager. Other IDs keep their client names.
 
 | Model | Reference build | Name source |
 | --- | --- | --- |
@@ -56,6 +56,7 @@ The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNam
 | Buds3 FE | R420XXU0AZC1 | TWU |
 | Buds4 | R540XXU0AZK2 | TWU |
 | Buds4 Pro | R640XXU0AZD2 | TWU |
+| Buds On | U600XXU0AZK4 | TWU |
 
 ### Send
 
