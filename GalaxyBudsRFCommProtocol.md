@@ -106,6 +106,10 @@ Unknown effect. Only used on Samsung devices with Game Mode available.
 | ----- | ------- | --------------------- | ------ |
 | 0     | Enabled | 0 or 1; Touchpad lock | 1 byte |
 
+##### Galaxy Buds4 and Buds4 Pro touch controls
+
+R540XXU0AZK2 and R640XXU0AZD2 accept a 10-byte `0x90` request. The fields are master, single tap, double tap, triple tap, hold, double tap during calls, hold during calls, swipe, quick launch and an unused byte. The app sets master and the last two bytes to `1`. The firmware forces hold on in its reply.
+
 #### MSG_ID_SET_AMBIENT_MODE
 
 | Index | Name    | Description                  | Size   |
