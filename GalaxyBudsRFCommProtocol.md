@@ -35,6 +35,28 @@ Skipped for now; only used for large data transmissions (e.g. Firmware OTA, Core
 
 ## Messages
 
+### SPP names in developer tools
+
+The same ID can have different names across models. For example, `0xB2` is `SET_HA_NS` on Buds3, `SET_HA_GAIN` on Buds3 FE and `HA_GAIN` on Buds4. A name alone does not indicate that the device handles the message.
+
+The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses one reference build per model, regardless of the connected firmware version. The builds below come from the [firmware archive](https://github.com/timschneeb/galaxy-buds-firmware-archive/tree/d9c720d3d258071a37366bde8358e8ed01027bb0). Where no TWU name table was found, [the client](GalaxyBudsClient/Interface/Developer/DeveloperMessageIds.cs) uses labels verified in the corresponding Samsung Android manager. Other IDs keep their client names.
+
+| Model | Reference build | Name source |
+| --- | --- | --- |
+| Buds | R170XXU0ATG1 | Android manager 2.1.26031351 |
+| Buds+ | R175XXU0AUK1 | Android manager 6.0.26031351 |
+| Buds Live | R180XXU0AVJ1 | Android manager 6.0.26031351 |
+| Buds Pro | R190XXU0AVF1 | Android manager 6.0.26031351 |
+| Buds2 | R177XXU0AYF1 | TWU |
+| Buds2 Pro | R510XXU0AZK1 | TWU |
+| Buds FE | R400NXXU0AYF1 | TWU |
+| Buds Core | R410XXU0AYI2 | Android manager 8.5.26070351 |
+| Buds3 | R530XXU0AZK1 | TWU |
+| Buds3 Pro | R630XXU0AZG2 | TWU |
+| Buds3 FE | R420XXU0AZC1 | TWU |
+| Buds4 | R540XXU0AZK2 | TWU |
+| Buds4 Pro | R640XXU0AZD2 | TWU |
+
 ### Send
 
 #### MSG_ID_UPDATE_TIME
@@ -105,6 +127,10 @@ Unknown effect. Only used on Samsung devices with Game Mode available.
 | Index | Name    | Description           | Size   |
 | ----- | ------- | --------------------- | ------ |
 | 0     | Enabled | 0 or 1; Touchpad lock | 1 byte |
+
+##### Galaxy Buds4 and Buds4 Pro touch controls
+
+R540XXU0AZK2 and R640XXU0AZD2 accept a 10-byte `0x90` request. The fields are master, single tap, double tap, triple tap, hold, double tap during calls, hold during calls, swipe, quick launch and an unused byte. The app sets master and the last two bytes to `1`. The firmware forces hold on in its reply.
 
 #### MSG_ID_SET_AMBIENT_MODE
 

@@ -1,5 +1,4 @@
 using System.IO;
-using GalaxyBudsClient.Model.Attributes;
 using GalaxyBudsClient.Model.Constants;
 
 namespace GalaxyBudsClient.Message.Parameter;
@@ -18,29 +17,13 @@ public class LockTouchpadAckParameter : MessageAsDictionary, IAckParameter
     
     public bool SupportsAdvancedTouchLock { get; }
 
-    /// <summary>
-    /// Buds4 only: current lighting style byte (trailing "earbuds control" field).
-    /// </summary>
-    [Device(Models.Buds4, Selector.GreaterEqual)]
-    public byte? Lighting { get; }
-
-    /// <summary>Buds4 only: quick launch (double pinch and hold) state byte.</summary>
-    [Device(Models.Buds4, Selector.GreaterEqual)]
-    public byte? QuickLaunchAdvanced { get; }
-
     public LockTouchpadAckParameter(BinaryReader reader, Models? model = null)
     {
         TargetModel = model ?? TargetModel;
 
-        if (DeviceSpec.Device >= Models.Buds4)
+        if (TargetModel is Models.Buds4 or Models.Buds4Pro)
         {
-            // Buds4 acknowledgement, verified against the official Galaxy
-            // Buds app (mi.i / ly.a / xj.c): exactly 10 bytes.
-            // [0] touch controls master, [1] single tap, [2] double tap,
-            // [3] triple tap, [4] pinch and hold, [5] double tap during call,
-            // [6] pinch and hold during call, [7] volume swipe,
-            // [8] lighting style, [9] quick launch.
-            // There is no touchpad lock flag on the Buds4 generation.
+            // R540/R640 echo the gesture flags and force the hold flag on.
             try
             {
                 reader.ReadBoolean(); // master switch, not exposed
@@ -51,8 +34,6 @@ public class LockTouchpadAckParameter : MessageAsDictionary, IAckParameter
                 ForCallDoubleTap = reader.ReadBoolean();
                 ForCallTouchAndHold = reader.ReadBoolean();
                 SwipeOn = reader.ReadBoolean();
-                Lighting = reader.ReadByte();
-                QuickLaunchAdvanced = reader.ReadByte();
                 SupportsAdvancedTouchLock = true;
             }
             catch (EndOfStreamException)

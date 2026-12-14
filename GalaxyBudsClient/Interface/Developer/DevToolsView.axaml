@@ -117,7 +117,9 @@
                                 <AutoCompleteBox Name="SendMsgId"
                                                  HorizontalAlignment="Stretch"
                                                  PlaceholderText="Search message ID"
+                                                 ToolTip.Tip="Enter a client message name, a decimal or hex ID, or select a model-specific name with its ID."
                                                  FilterMode="Contains"
+                                                 IsTextCompletionEnabled="False"
                                                  MinimumPrefixLength="0"
                                                  MaxDropDownHeight="400" />
                             </DockPanel>
