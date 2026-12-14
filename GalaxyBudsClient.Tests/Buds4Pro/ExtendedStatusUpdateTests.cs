@@ -58,6 +58,19 @@ public class ExtendedStatusUpdateTests : MessageTests<ExtendedStatusUpdateDecode
         decoder.QuickLaunchAdvanced.Should().Be(2);
     }
 
+    [TestCase((byte)0x00, false)]
+    [TestCase((byte)0x01, true)]
+    [TestCase((byte)0xFF, false)]
+    public void Decode_AdaptSound_OnlyEnabledForOne(byte value, bool expected)
+    {
+        var message = SppMessage.Decode(GetTestData(Models.Buds4Pro, 4), Models.Buds4Pro, false);
+        message.Payload[53] = value;
+
+        var decoder = (ExtendedStatusUpdateDecoder)message.CreateDecoder()!;
+
+        decoder.AdaptSoundEnabled.Should().Be(expected);
+    }
+
     private static object[] _testCases =
     [
         new TestCase
@@ -142,7 +155,7 @@ public class ExtendedStatusUpdateTests : MessageTests<ExtendedStatusUpdateDecode
                 QuickLaunchAdvanced = 0,
                 AdaptiveVolumeEnabled = false,
                 SirenDetect = false,
-                AdaptSoundEnabled = true,
+                AdaptSoundEnabled = false,
                 HotCommandVersion = "1.1.0",
 
                 IsLeftCharging = false,

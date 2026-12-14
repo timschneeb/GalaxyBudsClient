@@ -698,7 +698,8 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                                 AdaptiveVolumeEnabled = reader.ReadBoolean(); // [50]
                                 QuickLaunchAdvanced = reader.ReadByte(); // [51]
                                 SirenDetect = reader.ReadBoolean(); // [52]
-                                AdaptSoundEnabled = reader.ReadBoolean(); // [53]
+                                // The firmware uses 0xFF for the reset state.
+                                AdaptSoundEnabled = reader.ReadByte() == 1; // [53]
                             }
                             catch (EndOfStreamException ex)
                             {
