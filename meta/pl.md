@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>89%</td><td>64 missing string(s)</td></tr>
+<tr><td>88%</td><td>72 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -36,8 +36,16 @@ This file is auto-generated and automatically updated. Do not modify this file m
 <tr><td><code>nc_adaptive_volume_description</code></td><td>Automatically adjust the media volume based on your environment</td></tr>
 <tr><td><code>nc_siren_detect</code></td><td>Siren detection</td></tr>
 <tr><td><code>nc_siren_detect_description</code></td><td>Lower the media volume automatically when a siren is detected nearby</td></tr>
+<tr><td><code>nc_loud_sound_reduction</code></td><td>Loud sound reduction</td></tr>
+<tr><td><code>nc_loud_sound_reduction_description</code></td><td>Reduce the volume of loud noises in ambient sound mode</td></tr>
 <tr><td><code>eq_adaptive</code></td><td>Adaptive EQ</td></tr>
 <tr><td><code>eq_adaptive_description</code></td><td>Optimize the sound automatically based on the fit of the earbuds</td></tr>
+<tr><td><code>nc_anc_strength</code></td><td>Noise cancelling strength</td></tr>
+<tr><td><code>nc_as_voice_boost</code></td><td>Boost voices in front of you</td></tr>
+<tr><td><code>nc_as_voice_boost_description</code></td><td>Wear at least one earbud and end any calls before adjusting this setting.</td></tr>
+<tr><td><code>nc_as_noise_reduction</code></td><td>Background noise reduction</td></tr>
+<tr><td><code>adv_voice_commands</code></td><td>Voice commands</td></tr>
+<tr><td><code>adv_voice_commands_desc</code></td><td>Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</td></tr>
 <tr><td><code>adv_adjust_sound_sync</code></td><td>Game mode</td></tr>
 <tr><td><code>adv_adjust_sound_sync_desc</code></td><td>Minimize audio latency (only works when using SSC bluetooth codec)</td></tr>
 <tr><td><code>fw_select_net_index_error</code></td><td>Failed to communicate with server. Cannot download firmware index at the moment.</td></tr>

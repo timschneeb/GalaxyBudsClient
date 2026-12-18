@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>49%</td><td>316 missing string(s)</td></tr>
+<tr><td>48%</td><td>324 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -256,12 +256,15 @@ Make sure both earbuds are turned on before continuing.</td></tr>
 <tr><td><code>nc_adaptive_volume_description</code></td><td>Automatically adjust the media volume based on your environment</td></tr>
 <tr><td><code>nc_siren_detect</code></td><td>Siren detection</td></tr>
 <tr><td><code>nc_siren_detect_description</code></td><td>Lower the media volume automatically when a siren is detected nearby</td></tr>
+<tr><td><code>nc_loud_sound_reduction</code></td><td>Loud sound reduction</td></tr>
+<tr><td><code>nc_loud_sound_reduction_description</code></td><td>Reduce the volume of loud noises in ambient sound mode</td></tr>
 <tr><td><code>eq_adaptive</code></td><td>Adaptive EQ</td></tr>
 <tr><td><code>eq_adaptive_description</code></td><td>Optimize the sound automatically based on the fit of the earbuds</td></tr>
 <tr><td><code>nc_one_earbud</code></td><td>Noise controls with one earbud</td></tr>
 <tr><td><code>nc_one_earbud_description</code></td><td>Noise controls normally require two earbuds to prevent discomfort, enable this to allow it with only one earbud</td></tr>
+<tr><td><code>nc_anc_strength</code></td><td>Noise cancelling strength</td></tr>
 <tr><td><code>nc_ambient</code></td><td>Customize ambient sound</td></tr>
-<tr><td><code>nc_ambient_description</code></td><td>Configure ambient sound tone and volume (if available)</td></tr>
+<tr><td><code>nc_ambient_description</code></td><td>Adjust ambient sound volume and other settings available for your earbuds</td></tr>
 <tr><td><code>nc_voicedetect_timeout_description</code></td><td>Revert settings when your voice is not detected for a certain amount of time</td></tr>
 <tr><td><code>nc_as_header</code></td><td>Ambient sound settings</td></tr>
 <tr><td><code>nc_as_custom</code></td><td>Advanced customization</td></tr>
@@ -269,12 +272,17 @@ Make sure both earbuds are turned on before continuing.</td></tr>
 <tr><td><code>nc_as_custom_volume_l</code></td><td>Ambient sound volume (left)</td></tr>
 <tr><td><code>nc_as_custom_volume_r</code></td><td>Ambient sound volume (right)</td></tr>
 <tr><td><code>nc_as_custom_tone</code></td><td>Ambient sound tone</td></tr>
+<tr><td><code>nc_as_voice_boost</code></td><td>Boost voices in front of you</td></tr>
+<tr><td><code>nc_as_voice_boost_description</code></td><td>Wear at least one earbud and end any calls before adjusting this setting.</td></tr>
+<tr><td><code>nc_as_noise_reduction</code></td><td>Background noise reduction</td></tr>
 <tr><td><code>nc_as_custom_tone_clear</code></td><td>Clear</td></tr>
 <tr><td><code>nc_as_custom_tone_soft</code></td><td>Soft</td></tr>
 <tr><td><code>nc_as_custom_tone_neutral</code></td><td>Neutral</td></tr>
 <tr><td><code>nc_as_custom_vol_normal</code></td><td>Normal</td></tr>
 <tr><td><code>as_header_description</code></td><td>Hear your surroundings</td></tr>
 <tr><td><code>as_voicefocus_description</code></td><td>Make voices stand out more</td></tr>
+<tr><td><code>adv_voice_commands</code></td><td>Voice commands</td></tr>
+<tr><td><code>adv_voice_commands_desc</code></td><td>Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</td></tr>
 <tr><td><code>adv_pause_playback</code></td><td>Pause playback if earbuds are taken off</td></tr>
 <tr><td><code>adv_pause_playback_desc</code></td><td>Sends a global play/pause state change event when both of the proximity sensors are uncovered (Desktop only)</td></tr>
 <tr><td><code>adv_callpath</code></td><td>In-ear detection for calls</td></tr>

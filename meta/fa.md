@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>82%</td><td>111 missing string(s)</td></tr>
+<tr><td>81%</td><td>119 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -81,8 +81,16 @@ If the official Samsung Wearable app is active alongside this app, connection is
 <tr><td><code>nc_adaptive_volume_description</code></td><td>Automatically adjust the media volume based on your environment</td></tr>
 <tr><td><code>nc_siren_detect</code></td><td>Siren detection</td></tr>
 <tr><td><code>nc_siren_detect_description</code></td><td>Lower the media volume automatically when a siren is detected nearby</td></tr>
+<tr><td><code>nc_loud_sound_reduction</code></td><td>Loud sound reduction</td></tr>
+<tr><td><code>nc_loud_sound_reduction_description</code></td><td>Reduce the volume of loud noises in ambient sound mode</td></tr>
 <tr><td><code>eq_adaptive</code></td><td>Adaptive EQ</td></tr>
 <tr><td><code>eq_adaptive_description</code></td><td>Optimize the sound automatically based on the fit of the earbuds</td></tr>
+<tr><td><code>nc_anc_strength</code></td><td>Noise cancelling strength</td></tr>
+<tr><td><code>nc_as_voice_boost</code></td><td>Boost voices in front of you</td></tr>
+<tr><td><code>nc_as_voice_boost_description</code></td><td>Wear at least one earbud and end any calls before adjusting this setting.</td></tr>
+<tr><td><code>nc_as_noise_reduction</code></td><td>Background noise reduction</td></tr>
+<tr><td><code>adv_voice_commands</code></td><td>Voice commands</td></tr>
+<tr><td><code>adv_voice_commands_desc</code></td><td>Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</td></tr>
 <tr><td><code>adv_pause_playback</code></td><td>Pause playback if earbuds are taken off</td></tr>
 <tr><td><code>adv_pause_playback_desc</code></td><td>Sends a global play/pause state change event when both of the proximity sensors are uncovered (Desktop only)</td></tr>
 <tr><td><code>adv_adjust_sound_sync</code></td><td>Game mode</td></tr>
