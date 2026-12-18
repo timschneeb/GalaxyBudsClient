@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>91%</td><td>52 missing string(s)</td></tr>
+<tr><td>92%</td><td>50 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -22,8 +22,6 @@ This file is auto-generated and automatically updated. Do not modify this file m
 <tr><td><code>touchpad_noise_control_mode_amb_adaptive_off</code></td><td>Ambient sound ↔ Adaptive ↔ Off</td></tr>
 <tr><td><code>touchpad_noise_control_mode_all</code></td><td>All modes</td></tr>
 <tr><td><code>nc_adaptive_description</code></td><td>Automatically blend ANC and ambient sound based on your surroundings</td></tr>
-<tr><td><code>nc_auto_pause</code></td><td>Auto pause and resume</td></tr>
-<tr><td><code>nc_auto_pause_description</code></td><td>Pause media playback when removing an earbud and resume when worn again</td></tr>
 <tr><td><code>nc_adaptive_volume</code></td><td>Adaptive volume</td></tr>
 <tr><td><code>nc_adaptive_volume_description</code></td><td>Automatically adjust the media volume based on your environment</td></tr>
 <tr><td><code>nc_siren_detect</code></td><td>Siren detection</td></tr>

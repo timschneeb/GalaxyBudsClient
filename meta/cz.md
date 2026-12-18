@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>88%</td><td>72 missing string(s)</td></tr>
+<tr><td>88%</td><td>74 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -47,6 +47,8 @@ This file is auto-generated and automatically updated. Do not modify this file m
 <tr><td><code>nc_as_voice_boost_description</code></td><td>Wear at least one earbud and end any calls before adjusting this setting.</td></tr>
 <tr><td><code>nc_as_noise_reduction</code></td><td>Background noise reduction</td></tr>
 <tr><td><code>adv_voice_commands</code></td><td>Voice commands</td></tr>
+<tr><td><code>adv_automatic_ear_detection</code></td><td>Auto switch left and right</td></tr>
+<tr><td><code>adv_automatic_ear_detection_desc</code></td><td>Assign left and right audio channels based on which ear each earbud is in.</td></tr>
 <tr><td><code>adv_voice_commands_desc</code></td><td>Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</td></tr>
 <tr><td><code>adv_pause_playback</code></td><td>Pause playback if earbuds are taken off</td></tr>
 <tr><td><code>adv_pause_playback_desc</code></td><td>Sends a global play/pause state change event when both of the proximity sensors are uncovered (Desktop only)</td></tr>
