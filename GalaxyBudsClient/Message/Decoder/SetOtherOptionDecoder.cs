@@ -10,11 +10,11 @@ internal class SetOtherOptionDecoder : BaseMessageDecoder
 
     public SetOtherOptionDecoder(SppMessage msg) : base(msg)
     {
-        // Buds3 Pro reports the side (1 = left, 0 = right), not the configured action.
+        // Buds3 and Buds3 Pro report the side (1 = left, 0 = right), not the configured action.
         OptionType = (TargetModel, msg.Payload[0]) switch
         {
-            (Models.Buds3Pro, 1) => TouchOptions.OtherL,
-            (Models.Buds3Pro, 0) => TouchOptions.OtherR,
+            (Models.Buds3Pro or Models.Buds3, 1) => TouchOptions.OtherL,
+            (Models.Buds3Pro or Models.Buds3, 0) => TouchOptions.OtherR,
             _ => DeviceSpec.TouchMap.FromByte(msg.Payload[0])
         };
     }
