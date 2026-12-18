@@ -134,13 +134,23 @@ public static class MultipointPatcher
     /// Runs the full patch sequence: drop the regular session, open the SMEP channel, write
     /// MDE_VERSION, then restore the regular session. Safe to call while connected or disconnected.
     /// </summary>
-    /// <returns>true if the message was written, false if any step failed.</returns>
-    public static async Task<bool> ApplyAsync()
+    /// <returns>true for a verified or unconfirmed attempt, false on a known failure.</returns>
+    public static async Task<bool> ApplyAsync() =>
+        await ApplyWithResultAsync() != ApplyResult.Failed;
+
+    internal enum ApplyResult
+    {
+        Failed,
+        Unconfirmed,
+        Verified
+    }
+
+    internal static async Task<ApplyResult> ApplyWithResultAsync()
     {
         if (!await Lock.WaitAsync(0))
         {
             Log.Warning("MultipointPatcher: A patch sequence is already running");
-            return false;
+            return ApplyResult.Failed;
         }
 
         try
@@ -158,7 +168,7 @@ public static class MultipointPatcher
         }
     }
 
-    private static async Task<bool> RunAsync()
+    private static async Task<ApplyResult> RunAsync()
     {
         var bt = BluetoothImpl.Instance;
         var wasConnected = bt.IsConnected;
@@ -177,46 +187,50 @@ public static class MultipointPatcher
             if (!await Dispatcher.UIThread.InvokeAsync(() => bt.SetAltMode(true)))
             {
                 Log.Error("MultipointPatcher: Could not switch to alt mode");
-                return false;
+                return ApplyResult.Failed;
             }
 
             if (!await ConnectAltAsync())
             {
                 Log.Error("MultipointPatcher: Could not open the SMEP channel");
-                return false;
+                return ApplyResult.Failed;
             }
 
             var reported = await WriteAndReadBackAsync();
 
-            /* SendAltAsync swallows send failures, so the channel state is our only feedback */
-            if (!bt.IsConnectedAlternative)
-            {
-                Log.Error("MultipointPatcher: SMEP channel dropped while writing MDE_VERSION");
-                return false;
-            }
-
-            switch (reported)
-            {
-                case 2 or 3:
-                    Log.Information("MultipointPatcher: MDE_VERSION written and verified, asVer={AsVer}", reported);
-                    return true;
-                case { } other:
-                    Log.Error("MultipointPatcher: Wrote asVer=2, but the earbuds report {AsVer}", other);
-                    return false;
-                default:
-                    /* The write itself did not fail, so this is not an error, but nothing confirms it either */
-                    Log.Warning("MultipointPatcher: MDE_VERSION written, but the earbuds reported no state to verify it against");
-                    return true;
-            }
+            return ClassifyReadback(bt.IsConnectedAlternative, reported);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "MultipointPatcher: Failed to apply the multipoint unlock");
-            return false;
+            return ApplyResult.Failed;
         }
         finally
         {
             await RestoreAsync(wasConnected);
+        }
+    }
+
+    internal static ApplyResult ClassifyReadback(bool connected, byte? reported)
+    {
+        // SendAltAsync swallows send failures. An open channel alone cannot confirm delivery.
+        if (!connected)
+        {
+            Log.Error("MultipointPatcher: SMEP channel dropped while writing MDE_VERSION");
+            return ApplyResult.Failed;
+        }
+
+        switch (reported)
+        {
+            case 2 or 3:
+                Log.Information("MultipointPatcher: MDE_VERSION verified, asVer={AsVer}", reported);
+                return ApplyResult.Verified;
+            case { } other:
+                Log.Error("MultipointPatcher: Requested asVer=2, but the earbuds report {AsVer}", other);
+                return ApplyResult.Failed;
+            default:
+                Log.Warning("MultipointPatcher: No state received to verify MDE_VERSION");
+                return ApplyResult.Unconfirmed;
         }
     }
 
