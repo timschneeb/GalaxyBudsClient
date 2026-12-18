@@ -1,5 +1,5 @@
-using System.IO;
 using GalaxyBudsClient.Generated.Model.Attributes;
+using GalaxyBudsClient.Model.Constants;
 
 namespace GalaxyBudsClient.Message.Encoder;
 
@@ -10,17 +10,18 @@ public class CustomizeAmbientEncoder : BaseMessageEncoder
     public byte AmbientVolumeLeft { get; init; }
     public byte AmbientVolumeRight { get; init; }
     public byte AmbientTone { get; init; }
+    public byte Beamforming { get; init; }
+    public byte VoiceBoost { get; init; }
+    public byte NoiseReductionLevel { get; init; }
     
     public override SppMessage Encode()
     {
-        using var stream = new MemoryStream();
-        var writer = new BinaryWriter(stream);
-
-        writer.Write(IsEnabled);
-        writer.Write(AmbientVolumeLeft);
-        writer.Write(AmbientVolumeRight);
-        writer.Write(AmbientTone);
-            
-        return new SppMessage(MsgIds.CUSTOMIZE_AMBIENT_SOUND, MsgTypes.Request, stream.ToArray());
+        // R640 fixes the tone at 2. The last three bytes correspond to extended
+        // status [36], [40] and [37], in that order.
+        var enabled = (byte)(IsEnabled ? 1 : 0);
+        byte[] payload = TargetModel == Models.Buds4Pro
+            ? [enabled, AmbientVolumeLeft, AmbientVolumeRight, Beamforming, VoiceBoost, NoiseReductionLevel]
+            : [enabled, AmbientVolumeLeft, AmbientVolumeRight, AmbientTone];
+        return new SppMessage(MsgIds.CUSTOMIZE_AMBIENT_SOUND, MsgTypes.Request, payload, TargetModel);
     }
 }

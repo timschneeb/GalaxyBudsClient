@@ -1,6 +1,7 @@
 ﻿using System;
 using Avalonia.Threading;
 using GalaxyBudsClient.Message.Decoder;
+using GalaxyBudsClient.Message.Encoder;
 using GalaxyBudsClient.Model;
 using GalaxyBudsClient.Model.Config;
 using GalaxyBudsClient.Model.Constants;
@@ -37,6 +38,9 @@ public class SppMessageReceiver
     public event EventHandler<bool>? AmbientEnabledUpdateResponse;
     public event EventHandler<bool>? AncEnabledUpdateResponse;
     public event EventHandler<NoiseControlModes>? NoiseControlUpdateResponse;
+    public event EventHandler<byte>? AncLevelUpdated;
+    public event EventHandler<bool>? VoiceCommandsUpdated;
+    public event EventHandler<(byte ResponseLevel, bool LoudSoundReduction)>? NoiseMonitorUpdated;
     public event EventHandler<string>? BuildStringResponse;
     public event EventHandler<DebugModeVersionDecoder>? VersionInfoResponse;
     public event EventHandler<DebugGetAllDataDecoder>? GetAllDataResponse;
@@ -55,21 +59,43 @@ public class SppMessageReceiver
 
     public void MessageReceiver(object? sender, SppMessage e)
     {
-        var decoder = e.CreateDecoder(); 
+        var device = (sender as BluetoothImpl)?.Device.Current;
+        var decoder = e.CreateDecoder();
         Dispatcher.UIThread.InvokeAsync(() =>
         {
-            DispatchEventByMessage(e);
+            // A device switch can happen while the old packet is in the UI queue.
+            if (sender is BluetoothImpl && device != BluetoothImpl.Instance.Device.Current)
+                return;
+
+            DispatchEventByMessage(e, decoder);
             if(decoder != null)
                 DispatchEventByDecoder(decoder);
         });
     }
 
-    private void DispatchEventByMessage(SppMessage msg)
+    internal void DispatchEventByMessage(SppMessage msg, BaseMessageDecoder? decoder)
     {
-        switch (msg.Id)
+        if (msg.Id == MsgIds.FIND_MY_EARBUDS_STOP)
+            FindMyGearStopped?.Invoke(this, EventArgs.Empty);
+
+        // Incoming acknowledgements can decode as MsgTypes.Request.
+        if (msg.TargetModel != Models.Buds4Pro || msg.IsFragment)
+            return;
+
+        // Settings may arrive directly or as the echoed payload inside a 0x42 acknowledgement.
+        var (id, payload) = decoder is AcknowledgementDecoder ack
+            ? (ack.Id, ack.RawParameters)
+            : (msg.Id, msg.Payload);
+        switch (id)
         {
-            case MsgIds.FIND_MY_EARBUDS_STOP:
-                FindMyGearStopped?.Invoke(this, EventArgs.Empty);
+            case MsgIds.NOISE_REDUCTION_LEVEL when payload is [<= 4]:
+                AncLevelUpdated?.Invoke(this, payload[0]);
+                break;
+            case MsgIds.SET_HOT_COMMAND when payload is [VoiceCommandsEncoder.SetStatus, <= 1]:
+                VoiceCommandsUpdated?.Invoke(this, payload[1] == 1);
+                break;
+            case MsgIds.NOISE_MONITOR_SET when payload is [_, <= 1, _]:
+                NoiseMonitorUpdated?.Invoke(this, (payload[0], payload[1] == 1));
                 break;
         }
     }

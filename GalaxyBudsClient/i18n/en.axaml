@@ -549,14 +549,17 @@ You might need to manually reconnect your earbuds.</sys:String>
     <sys:String x:Key="nc_adaptive_volume_description">Automatically adjust the media volume based on your environment</sys:String>
     <sys:String x:Key="nc_siren_detect">Siren detection</sys:String>
     <sys:String x:Key="nc_siren_detect_description">Lower the media volume automatically when a siren is detected nearby</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction">Loud sound reduction</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction_description">Reduce the volume of loud noises in ambient sound mode</sys:String>
     <sys:String x:Key="eq_adaptive">Adaptive EQ</sys:String>
     <sys:String x:Key="eq_adaptive_description">Optimize the sound automatically based on the fit of the earbuds</sys:String>
     <sys:String x:Key="nc_one_earbud">Noise controls with one earbud</sys:String>
     <sys:String x:Key="nc_one_earbud_description">Noise controls normally require two earbuds to prevent discomfort, enable this to allow it with only one earbud</sys:String>
     <sys:String x:Key="nc_anc_level">High sensitivity</sys:String>
     <sys:String x:Key="nc_anc_level_description">Stronger noise cancelling effect</sys:String>
+    <sys:String x:Key="nc_anc_strength">Noise cancelling strength</sys:String>
     <sys:String x:Key="nc_ambient">Customize ambient sound</sys:String>
-    <sys:String x:Key="nc_ambient_description">Configure ambient sound tone and volume (if available)</sys:String>
+    <sys:String x:Key="nc_ambient_description">Adjust ambient sound volume and other settings available for your earbuds</sys:String>
     <sys:String x:Key="nc_voicedetect">Conversation detection</sys:String>
     <sys:String x:Key="nc_voicedetect_description">When your voice is detected, automatically turn on Ambient sound and lower media volume to make conversation easier</sys:String>
     <sys:String x:Key="nc_voicedetect_timeout">Conversation timeout</sys:String>
@@ -570,6 +573,9 @@ You might need to manually reconnect your earbuds.</sys:String>
     <sys:String x:Key="nc_as_custom_volume_l">Ambient sound volume (left)</sys:String>
     <sys:String x:Key="nc_as_custom_volume_r">Ambient sound volume (right)</sys:String>
     <sys:String x:Key="nc_as_custom_tone">Ambient sound tone</sys:String>
+    <sys:String x:Key="nc_as_voice_boost">Boost voices in front of you</sys:String>
+    <sys:String x:Key="nc_as_voice_boost_description">Wear at least one earbud and end any calls before adjusting this setting.</sys:String>
+    <sys:String x:Key="nc_as_noise_reduction">Background noise reduction</sys:String>
     <sys:String x:Key="nc_as_custom_tone_clear">Clear</sys:String>
     <sys:String x:Key="nc_as_custom_tone_soft">Soft</sys:String>
     <sys:String x:Key="nc_as_custom_tone_neutral">Neutral</sys:String>
@@ -592,6 +598,8 @@ You might need to manually reconnect your earbuds.</sys:String>
 
     <!--Advanced page-->
     <sys:String x:Key="adv_header">Advanced settings</sys:String>
+    <sys:String x:Key="adv_voice_commands">Voice commands</sys:String>
+    <sys:String x:Key="adv_voice_commands_desc">Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</sys:String>
     <sys:String x:Key="adv_seamless">Seamless earbud connection</sys:String>
     <sys:String x:Key="adv_seamless_desc">Switch quickly to nearby devices without disconnecting your earbuds or turning on pairing mode</sys:String>
     <sys:String x:Key="adv_pause_playback">Pause playback if earbuds are taken off</sys:String>

@@ -1,3 +1,5 @@
+using System;
+using Avalonia.Threading;
 using GalaxyBudsClient.Message.Decoder;
 
 namespace GalaxyBudsClient.Message;
@@ -40,6 +42,8 @@ public class DeviceMessageCache
         };
     }
 
+    public event Action? Cleared;
+
     public void Clear()
     {
         DebugGetAllData = null;
@@ -47,6 +51,15 @@ public class DeviceMessageCache
         StatusUpdate = null;
         DebugSku = null;
         BasicStatusUpdateWithValidCase = null;
+
+        // Controls that echo multiple settings in one packet need a fresh snapshot.
+        if (Cleared is not { } reset)
+            return;
+
+        if (Dispatcher.UIThread.CheckAccess())
+            reset();
+        else
+            Dispatcher.UIThread.Post(reset);
     }
 
     public DebugGetAllDataDecoder? DebugGetAllData { private set; get; }

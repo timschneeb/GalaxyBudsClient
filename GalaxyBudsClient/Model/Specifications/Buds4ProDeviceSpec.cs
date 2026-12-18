@@ -32,8 +32,10 @@ public class Buds4ProDeviceSpec : IDeviceSpec
         { Features.AmbientSoundVolume, null },
         { Features.CustomEqualizer, null },
         { Features.Anc, null },
+        { Features.AncLevelSlider, null },
         { Features.AmbientSidetone, null },
         { Features.AmbientCustomize, null },
+        { Features.AmbientVoiceBoost, null },
         { Features.NoiseControlsWithOneEarbud, null },
         { Features.DebugSku, null },
         { Features.AdvancedTouchLock, null },
@@ -50,6 +52,8 @@ public class Buds4ProDeviceSpec : IDeviceSpec
         { Features.SmartThingsFind, null },
         { Features.UsageReport, null },
         { Features.AdjustSoundSync, null },
+        { Features.LoudSoundReduction, null },
+        { Features.VoiceCommands, null },
         { Features.HotCommandLanguageUpdate, new FeatureRule(2) }
     };
         

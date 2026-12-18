@@ -6,6 +6,7 @@ using GalaxyBudsClient.Generated.I18N;
 using GalaxyBudsClient.Interface.Pages;
 using GalaxyBudsClient.Message;
 using GalaxyBudsClient.Message.Decoder;
+using GalaxyBudsClient.Message.Encoder;
 using GalaxyBudsClient.Message.Parameter;
 using GalaxyBudsClient.Model;
 using GalaxyBudsClient.Model.Constants;
@@ -22,6 +23,19 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
     public NoiseControlPageViewModel()
     {
         SppMessageReceiver.Instance.ExtendedStatusUpdate += OnExtendedStatusUpdate;
+        DeviceMessageCache.Instance.Cleared += () => SetNoiseMonitor(null, false);
+        SppMessageReceiver.Instance.AncLevelUpdated += (_, level) =>
+        {
+            _suppressorCounter++;
+            AncLevel = level + 1;
+            _suppressorCounter--;
+        };
+        SppMessageReceiver.Instance.NoiseMonitorUpdated += (_, settings) =>
+        {
+            _suppressorCounter++;
+            SetNoiseMonitor(settings.ResponseLevel, settings.LoudSoundReduction);
+            _suppressorCounter--;
+        };
         SppMessageReceiver.Instance.AncEnabledUpdateResponse += (_, enabled) =>
         {
             _suppressorCounter++;
@@ -74,10 +88,13 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
         }
 
         IsAncLevelHigh = e.NoiseReductionLevel == 1;
+        if (e.NoiseReductionLevel <= 4)
+            AncLevel = e.NoiseReductionLevel + 1;
         IsNcWithOneEarbudAllowed = e.NoiseControlsWithOneEarbud;
         IsVoiceDetectEnabled = e.DetectConversations;
         IsAdaptiveVolumeEnabled = e.AdaptiveVolumeEnabled;
         IsSirenDetectEnabled = e.SirenDetect;
+        SetNoiseMonitor(e.AdaptiveResponseLevel, e.LoudSoundReductionEnabled);
         IsAutoPauseEnabled = e.AutoPauseResume;
         VoiceDetectTimeout = e.DetectConversationsDuration switch
         {
@@ -86,6 +103,13 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
             _ => VoiceDetectTimeouts.Sec5
         };
         _suppressorCounter--;
+    }
+
+    private void SetNoiseMonitor(byte? level, bool enabled)
+    {
+        _adaptiveResponseLevel = level;
+        HasNoiseMonitorSettings = level.HasValue;
+        IsLoudSoundReductionEnabled = enabled;
     }
 
     private async void SendNoiseControlState()
@@ -123,6 +147,10 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
             case nameof(IsAncLevelHigh):
                 await BluetoothImpl.Instance.SendRequestAsync(MsgIds.NOISE_REDUCTION_LEVEL, IsAncLevelHigh);
                 break;
+            case nameof(AncLevel) when AncLevel is >= 1 and <= 5 &&
+                                       BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncLevelSlider):
+                await BluetoothImpl.Instance.SendRequestAsync(MsgIds.NOISE_REDUCTION_LEVEL, (byte)(AncLevel - 1));
+                break;
             case nameof(IsNcWithOneEarbudAllowed):
                 await BluetoothImpl.Instance.SendRequestAsync(MsgIds.SET_ANC_WITH_ONE_EARBUD, IsNcWithOneEarbudAllowed);
                 break;
@@ -134,6 +162,14 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
                 break;
             case nameof(IsSirenDetectEnabled):
                 await BluetoothImpl.Instance.SendRequestAsync(MsgIds.UASC_SIREN_DETECT, IsSirenDetectEnabled);
+                break;
+            case nameof(IsLoudSoundReductionEnabled) when _adaptiveResponseLevel is { } level &&
+                BluetoothImpl.Instance.DeviceSpec.Supports(Features.LoudSoundReduction):
+                await BluetoothImpl.Instance.SendAsync(new NoiseMonitorEncoder
+                {
+                    AdaptiveResponseLevel = level,
+                    LoudSoundReduction = IsLoudSoundReductionEnabled
+                });
                 break;
             case nameof(IsAutoPauseEnabled):
                 await BluetoothImpl.Instance.SendRequestAsync(MsgIds.PAUSE_MEDIA_WHEN_ONE_BUD_REMOVED, IsAutoPauseEnabled);
@@ -211,16 +247,19 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
         {
             switch (e)
             {
-                case Event.ToggleConversationDetect:
+                case Event.ToggleConversationDetect when EventDispatcher.CheckDeviceSupport(e):
                     IsVoiceDetectEnabled = !IsVoiceDetectEnabled;
                     break;
                 case Event.AncToggle:
                     IsAncEnabled = !IsAncEnabled;
                     break;
                 case Event.SwitchAncSensitivity:
-                    IsAncLevelHigh = !IsAncLevelHigh;
+                    if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncLevelSlider))
+                        AncLevel = AncLevel % 5 + 1;
+                    else if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncNoiseReductionLevels))
+                        IsAncLevelHigh = !IsAncLevelHigh;
                     break;
-                case Event.SwitchAncOne:
+                case Event.SwitchAncOne when EventDispatcher.CheckDeviceSupport(e):
                     IsNcWithOneEarbudAllowed = !IsNcWithOneEarbudAllowed;
                     break;
                 case Event.AmbientToggle:
@@ -248,10 +287,14 @@ public partial class NoiseControlPageViewModel : MainPageViewModelBase
     [Reactive] private bool _isAncEnabled;
     [Reactive] private bool _isAdaptiveEnabled;
     [Reactive] private bool _isAncLevelHigh;
+    [Reactive] private int _ancLevel = 1;
     [Reactive] private bool _isNcWithOneEarbudAllowed;
     [Reactive] private bool _isVoiceDetectEnabled;
     [Reactive] private bool _isAdaptiveVolumeEnabled;
     [Reactive] private bool _isSirenDetectEnabled;
+    [Reactive] private bool _isLoudSoundReductionEnabled;
+    [Reactive] private bool _hasNoiseMonitorSettings;
+    private byte? _adaptiveResponseLevel;
     [Reactive] private bool _isAutoPauseEnabled;
     [Reactive] private VoiceDetectTimeouts _voiceDetectTimeout;
 
