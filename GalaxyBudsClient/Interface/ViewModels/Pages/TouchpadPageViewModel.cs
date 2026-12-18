@@ -9,7 +9,6 @@ using GalaxyBudsClient.Generated.I18N;
 using GalaxyBudsClient.Interface.Dialogs;
 using GalaxyBudsClient.Interface.Pages;
 using GalaxyBudsClient.Message;
-using GalaxyBudsClient.Message.Parameter;
 using GalaxyBudsClient.Message.Decoder;
 using GalaxyBudsClient.Message.Encoder;
 using GalaxyBudsClient.Model;
@@ -30,25 +29,6 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
     public TouchpadPageViewModel()
     {
         SppMessageReceiver.Instance.ExtendedStatusUpdate += OnExtendedStatusUpdate;
-        SppMessageReceiver.Instance.AcknowledgementResponse += (_, ack) =>
-        {
-            if (ack.Id == MsgIds.LOCK_TOUCHPAD &&
-                ack.Parameters is LockTouchpadAckParameter param)
-            {
-                // Cache the device-reported trailing bytes so they can be
-                // echoed back unmodified. Both are authoritative here; the
-                // ESU does not report the lighting style.
-                if (param.Lighting is { } lighting)
-                {
-                    _lightingStyle = lighting;
-                }
-
-                if (param.QuickLaunchAdvanced is { } quickLaunch)
-                {
-                    _quickLaunchAdvanced = quickLaunch;
-                }
-            }
-        };
         Settings.TouchActionPropertyChanged += (_, _) => UpdateEditStates();
 
         BluetoothImpl.Instance.Connected += OnConnected;
@@ -81,7 +61,6 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
             IsTouchpadLocked = e.TouchpadLock;
         }
         IsDoubleTapVolumeEnabled = e.OutsideDoubleTap;
-        _quickLaunchAdvanced = e.QuickLaunchAdvanced;
 
         if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AdvancedTouchLock))
         {
@@ -148,9 +127,7 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
                         HoldTapOn = IsHoldGestureEnabled,
                         DoubleTapCallOn = IsDoubleTapGestureForCallsEnabled,
                         HoldTapCallOn = IsHoldGestureForCallsEnabled,
-                        SwipeOn = IsSwipeGestureEnabled,
-                        Lighting = _lightingStyle,
-                        QuickLaunchAdvanced = _quickLaunchAdvanced
+                        SwipeOn = IsSwipeGestureEnabled
                     });
                 }
                 else
@@ -337,12 +314,6 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
     [Reactive] private bool _isTouchpadLocked;
     [Reactive] private bool _isDoubleTapVolumeEnabled;
 
-    // Buds4 "earbuds control" trailing bytes; lighting is only reported in
-    // acknowledgement responses, so the last known value is cached here.
-    // 0x01 is the firmware default; sending 0 gets coerced back to 1 anyway.
-    // Quick launch defaults to enabled in the official app as well.
-    private byte _lightingStyle = 0x01;
-    private byte _quickLaunchAdvanced = 0x01;
     [Reactive] private bool _isSingleTapGestureEnabled;
     [Reactive] private bool _isDoubleTapGestureEnabled;
     [Reactive] private bool _isTripleTapGestureEnabled;
