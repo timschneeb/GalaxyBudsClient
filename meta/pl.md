@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>89%</td><td>63 missing string(s)</td></tr>
+<tr><td>89%</td><td>64 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -26,7 +26,8 @@ This file is auto-generated and automatically updated. Do not modify this file m
 <tr><td><code>settings_multipoint_auto_description</code></td><td>Your earbuds normally drop your phone as soon as a non-Samsung device connects, unless the Galaxy Wearable app is signed in. Enabling this writes the missing version marker to your earbuds every time they connect, which lets both devices stay connected. The earbuds keep the marker only until they power down, so putting them back in the case clears it.</td></tr>
 <tr><td><code>settings_multipoint_apply</code></td><td>Apply now</td></tr>
 <tr><td><code>settings_multipoint_apply_description</code></td><td>Write the marker again. Your earbuds will briefly disconnect and reconnect.</td></tr>
-<tr><td><code>settings_multipoint_applied</code></td><td>Multipoint unlocked. Connect your phone to test it.</td></tr>
+<tr><td><code>settings_multipoint_applied</code></td><td>The earbuds confirmed the multipoint setting. Connect a second device to test it.</td></tr>
+<tr><td><code>settings_multipoint_unconfirmed</code></td><td>The earbuds did not confirm the multipoint setting. Connect a second device to check whether both stay connected.</td></tr>
 <tr><td><code>settings_multipoint_failed</code></td><td>Could not unlock multipoint. Make sure your earbuds are connected and try again.</td></tr>
 <tr><td><code>nc_adaptive_description</code></td><td>Automatically blend ANC and ambient sound based on your surroundings</td></tr>
 <tr><td><code>nc_auto_pause</code></td><td>Auto pause and resume</td></tr>
