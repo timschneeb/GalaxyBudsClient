@@ -37,7 +37,6 @@ public partial class MainView : UserControl
         new HomePageViewModel(),
         new NoiseControlPageViewModel(),
         new EqualizerPageViewModel(),
-        new SpatialAudioPageViewModel(),
         new FindMyBudsPageViewModel(),
         new TouchpadPageViewModel(),
         new AdvancedPageViewModel(),
@@ -49,6 +48,7 @@ public partial class MainView : UserControl
     private readonly SubPageViewModelBase[] _subPages =
     [
         new AmbientCustomizePageViewModel(),
+        new SpatialAudioPageViewModel(),
         new BixbyRemapPageViewModel(),
         new FirmwarePageViewModel(),
         new FitTestPageViewModel(),

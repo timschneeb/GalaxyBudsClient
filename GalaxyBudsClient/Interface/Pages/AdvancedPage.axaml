@@ -167,6 +167,20 @@
                     </Interaction.Behaviors>
                 </controls:SettingsSymbolItem>
 
+                <!-- Temporarily hidden: 360 Audio entry
+                <controls:SettingsSymbolItem Name="SpatialAudio"
+                                             Content="{ext:Translate {x:Static i18N:Keys.PageSpatialAudio}}"
+                                             Description="{ext:Translate {x:Static i18N:Keys.SpatialAudioDesc}}"
+                                             Symbol="SoundWaveCircle"
+                                             ActionSymbol="ChevronRight"
+                                             IsClickEnabled="True">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="SpatialSensor" />
+                        <ext:RequiresConnectedDeviceBehavior />
+                    </Interaction.Behaviors>
+                </controls:SettingsSymbolItem>
+                -->
+
                 <controls:SettingsSymbolItem Name="Rename"
                                              Content="{ext:Translate {x:Static i18N:Keys.Rename}}"
                                              Description="{ext:Translate {x:Static i18N:Keys.RenameDesc}}"

@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using Avalonia.Controls;
 using Avalonia.Threading;
-using FluentIcons.Common;
 using GalaxyBudsClient.Generated.I18N;
 using GalaxyBudsClient.Interface.Pages;
 using GalaxyBudsClient.Model;
@@ -13,7 +12,7 @@ using Serilog;
 
 namespace GalaxyBudsClient.Interface.ViewModels.Pages;
 
-public partial class SpatialAudioPageViewModel : MainPageViewModelBase, IDisposable
+public partial class SpatialAudioPageViewModel : SubPageViewModelBase, IDisposable
 {
     private readonly OscSpatialBroadcaster _oscBroadcaster = new();
     private readonly OpenTrackBroadcaster _openTrackBroadcaster = new();
@@ -237,8 +236,6 @@ public partial class SpatialAudioPageViewModel : MainPageViewModelBase, IDisposa
     public override Control CreateView() => new SpatialAudioPage { DataContext = this };
 
     public override string TitleKey => Keys.PageSpatialAudio;
-    public override Symbol IconKey => Symbol.SoundWaveCircle;
-    public override bool ShowsInFooter => false;
 
     public void Dispose()
     {
