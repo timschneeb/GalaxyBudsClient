@@ -1,4 +1,5 @@
 ﻿using System;
+using GalaxyBudsClient.Interface.Developer;
 using GalaxyBudsClient.Message;
 using GalaxyBudsClient.Utils;
 
@@ -8,7 +9,7 @@ public class MessageViewHolder
 {
     public MessageViewHolder(SppMessage msg)
     {
-        Id = msg.Id.ToStringFast();
+        Id = DeveloperMessageIds.Format(msg.Id, msg.TargetModel);
         Payload = BitConverter.ToString(msg.Payload).Replace("-", " ");
         Type = msg.IsFragment ? "Fragment/" : string.Empty + msg.Type.ToStringFast();
         Size = $"{msg.Size} bytes";
@@ -18,7 +19,7 @@ public class MessageViewHolder
     
     public MessageViewHolder(SppAlternativeMessage msg)
     {
-        Id = msg.Id.ToStringFast();
+        Id = DeveloperMessageIds.Format(msg.Id);
         Payload = BitConverter.ToString(msg.Payload).Replace("-", " ");
         Type = msg.Type.ToStringFast();
         Size = $"{msg.Msg.Size} bytes";
