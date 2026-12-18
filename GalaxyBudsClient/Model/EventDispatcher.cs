@@ -40,6 +40,8 @@ public class EventDispatcher
                            || BluetoothImpl.Instance.DeviceSpec.Supports(Features.AncLevelSlider));
             case Event.SwitchAncOne:
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.NoiseControlsWithOneEarbud);
+            case Event.LockTouchpadToggle:
+                return BluetoothImpl.Instance.DeviceSpec.Supports(Features.TouchpadLock);
             case Event.ToggleDoubleEdgeTouch:
                 return BluetoothImpl.Instance.DeviceSpec.Supports(Features.DoubleTapVolume);
             case Event.ToggleConversationDetect:

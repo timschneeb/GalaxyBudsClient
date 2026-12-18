@@ -492,6 +492,10 @@
 
     <!--Advanced page-->
     <sys:String x:Key="adv_voice_commands">음성 명령</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection">좌우 자동 감지</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection_desc">이어버드를 어느 쪽 귀에 착용했는지 감지해 왼쪽과 오른쪽 소리를 맞춰요.</sys:String>
+    <sys:String x:Key="nc_auto_pause">자동 일시정지 및 다시 재생</sys:String>
+    <sys:String x:Key="nc_auto_pause_description">이어버드를 빼면 재생을 멈추고 다시 착용하면 이어서 재생해요.</sys:String>
     <sys:String x:Key="adv_voice_commands_desc">음성으로 음악 재생, 음량, 통화를 제어해요. 이어버드 언어는 {0}입니다.</sys:String>
     <sys:String x:Key="adv_header">고급 설정</sys:String>
     <sys:String x:Key="adv_required_firmware_later">{0} 또는 이후 버전</sys:String>

@@ -44,7 +44,8 @@ public class LockTouchpadAckParameter : MessageAsDictionary, IAckParameter
             return;
         }
 
-        TouchpadLock = reader.ReadBoolean();
+        var master = reader.ReadBoolean();
+        TouchpadLock = TargetModel != Models.BudsOn && master;
         
         try {
             TapOn = reader.ReadBoolean();

@@ -39,7 +39,7 @@ Skipped for now; only used for large data transmissions (e.g. Firmware OTA, Core
 
 The same ID can have different names across models. For example, `0xB2` is `SET_HA_NS` on Buds3, `SET_HA_GAIN` on Buds3 FE and `HA_GAIN` on Buds4. A name alone does not indicate that the device handles the message.
 
-The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses one reference build per model, regardless of the connected firmware version. The builds below come from the [firmware archive](https://github.com/timschneeb/galaxy-buds-firmware-archive/tree/d9c720d3d258071a37366bde8358e8ed01027bb0). Where no TWU name table was found, [the client](GalaxyBudsClient/Interface/Developer/DeveloperMessageIds.cs) uses labels verified in the corresponding Samsung Android manager. Other IDs keep their client names.
+The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNames.cs) uses one reference build per model, regardless of the connected firmware version. The builds below come from the [firmware archive](https://github.com/timschneeb/galaxy-buds-firmware-archive/tree/d9c720d3d258071a37366bde8358e8ed01027bb0) and Samsung FOTA for SM-U600. Where no TWU name table was found, [the client](GalaxyBudsClient/Interface/Developer/DeveloperMessageIds.cs) uses labels verified in the corresponding Samsung Android manager. Other IDs keep their client names.
 
 | Model | Reference build | Name source |
 | --- | --- | --- |
@@ -56,6 +56,7 @@ The [firmware lookup](GalaxyBudsClient/Interface/Developer/FirmwareSppMessageNam
 | Buds3 FE | R420XXU0AZC1 | TWU |
 | Buds4 | R540XXU0AZK2 | TWU |
 | Buds4 Pro | R640XXU0AZD2 | TWU |
+| Buds On | U600XXU0AZK4 | TWU |
 
 ### Send
 
@@ -297,6 +298,24 @@ These SPP payloads apply to R640XXU0AZD2. All offsets below count from zero with
 | `0x83` ANC strength | Level from 0 to 4 | [24] holds the level. The UI displays 1 to 5. |
 
 For `0x82`, preserve every field the user did not change. Each ear has a volume range of 0 to 4. Front voice boost is active when [40] equals 1 and the background noise reduction range is 0 to 14. The firmware fixes the tone at 2 and omits it from this request. R540XXU0AZK2 acknowledges this command without applying the settings.
+
+## Galaxy Buds On (SM-U600)
+
+U600XXU0AZK4 uses the shared SPP service `2e73a4ad-332d-41fc-90e2-16bef06523f2`. The device ID is the final two bytes of `d908aab5-7a90-4cbe-8641-86a553dbXXXX` in big-endian order. The U600 IDs are `016B`, `016C` and `016D`.
+
+The revision 1 extended status (`0x61`) has 63 payload bytes. Byte [1] is ear type 15. Charging flags are in [43] and use the same bits as [7] in short status (`0x60`). Bytes [60] and [61] are gesture settings. The last byte [62] reports automatic left/right detection.
+
+| SPP ID | Desktop request payload | Extended status |
+| --- | --- | --- |
+| `0x1B` Automatic left/right detection | Enabled | [62]. Event `0x1A` subtype 5 also reports the setting in [1]. |
+| `0x64` Voice commands | `1`, enabled | [47] enabled, [48] language, [54–56] version |
+| `0x6C` Auto pause and resume | Enabled | [46] |
+| `0x86` Equalizer | Flat `0`, presets `1–5`, custom `6` | [9] |
+| `0x89` Custom equalizer | `9`, then nine signed gains | Select mode `6` with `0x86`. |
+| `0x90` Tap controls | `1`, single, double, triple, `1`, double during calls, hold during calls | [10] bits 7, 3, 2, 1, 0, 4, 5 |
+| `0x92` Hold for volume | `6, 6` on or `0, 0` off | [11] high nibble left, low nibble right |
+
+The desktop requests above use the short layouts accepted by the firmware. Android also sends extended forms of `0x90` and `0x92`. The build string occupies bytes [2–21] of `DEBUG_GET_ALL_DATA` (`0x26`).
 
 ## Other notes
 

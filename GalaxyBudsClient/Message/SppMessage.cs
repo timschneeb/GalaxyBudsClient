@@ -44,6 +44,12 @@ public partial class SppMessage(
     
     public BaseMessageDecoder? CreateDecoder()
     {
+        // A short status must never replace the cached settings used for multi-field requests.
+        if (TargetModel == Models.BudsOn &&
+            (Id == MsgIds.STATUS_UPDATED && Payload.Length < 8 ||
+             Id == MsgIds.EXTENDED_STATUS_UPDATED && Payload.Length < 57))
+            return null;
+
         var decoder = CreateNewDecoder(this);
         if (decoder == null) 
             return null;

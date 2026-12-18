@@ -599,6 +599,8 @@ You might need to manually reconnect your earbuds.</sys:String>
     <!--Advanced page-->
     <sys:String x:Key="adv_header">Advanced settings</sys:String>
     <sys:String x:Key="adv_voice_commands">Voice commands</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection">Auto switch left and right</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection_desc">Assign left and right audio channels based on which ear each earbud is in.</sys:String>
     <sys:String x:Key="adv_voice_commands_desc">Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</sys:String>
     <sys:String x:Key="adv_seamless">Seamless earbud connection</sys:String>
     <sys:String x:Key="adv_seamless_desc">Switch quickly to nearby devices without disconnecting your earbuds or turning on pairing mode</sys:String>

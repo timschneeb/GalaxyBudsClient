@@ -19,12 +19,14 @@ public class DeveloperMessageIdsTests
 
     [TestCase(Models.Buds4, false, "0xFA DEBUG_ADAPTIVE_ANC")]
     [TestCase(Models.Buds4Pro, false, "0xFA DEBUG_AUDIO_FEATURE")]
+    [TestCase(Models.BudsOn, false, "0xFA DEBUG_ADAPTIVE_ANC")]
     [TestCase(Models.Buds2Pro, false, "0xFA SELF_DIAGNOSIS_BATTERY")]
     [TestCase(Models.Buds3Pro, false, "0xFA SD_BATTERY_STATUS")]
     [TestCase(Models.Buds3Fe, false, "0xFA DEBUG_ADAPTIVE_ANC")]
     [TestCase(Models.NULL, false, "SD_BATTERY_STATUS")]
     [TestCase(Models.Buds, true, "SD_BATTERY_STATUS")]
     [TestCase(Models.Buds4Pro, true, "SD_BATTERY_STATUS")]
+    [TestCase(Models.BudsOn, true, "SD_BATTERY_STATUS")]
     public void SuggestionsUseTheCurrentModelAndProtocol(Models model, bool alternative, string expected)
     {
         var suggestions = DeveloperMessageIds.GetSuggestions(model, alternative);
@@ -58,7 +60,9 @@ public class DeveloperMessageIdsTests
     [TestCase("0xF1 DEBUG_ERROR_CODE", Models.Buds4Pro, false)]
     [TestCase("0xF2 DEBUG_ERR", Models.Buds4Pro, false)]
     [TestCase("0xFA DEBUG_AUDIO_FEATURE", Models.Buds4, false)]
+    [TestCase("0x8A SET_INBAND_RINGTONE", Models.BudsOn, false)]
     [TestCase("0x8A SLEEP_DETECTED", Models.Buds4, false)]
+    [TestCase("0x8A SLEEP_DETECTED", Models.BudsOn, true)]
     [TestCase("0xF2 DEBUG_ERROR_CODE", Models.Buds4Pro, true)]
     [TestCase("SET_LINEAR_VOLUME", Models.Buds4Pro, false)]
     [TestCase("DEBUG_ERROR_CODE, DEBUG_EVENT", Models.Buds4Pro, false)]

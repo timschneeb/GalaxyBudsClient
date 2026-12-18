@@ -55,6 +55,22 @@
                     </Interaction.Behaviors>
                 </controls:SettingsSwitchItem>
 
+                <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvAutomaticEarDetection}}"
+                                             Description="{ext:Translate {x:Static i18N:Keys.AdvAutomaticEarDetectionDesc}}"
+                                             IsChecked="{Binding IsAutomaticEarDetectionEnabled}"
+                                             IsEnabled="{Binding HasEarDetectionSetting}"
+                                             Symbol="ArrowSwap">
+                    <Interaction.Behaviors>
+                        <ext:RequiresFeatureBehavior Feature="AutomaticEarDetection" />
+                    </Interaction.Behaviors>
+                </controls:SettingsSwitchItem>
+
+                <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.NcAutoPause}}"
+                                             Description="{ext:Translate {x:Static i18N:Keys.NcAutoPauseDescription}}"
+                                             IsVisible="{Binding ShowAutoPause}"
+                                             IsChecked="{Binding IsAutoPauseEnabled}"
+                                             Symbol="PauseCircle" />
+
                 <controls:SettingsSwitchItem Content="{ext:Translate {x:Static i18N:Keys.AdvSeamless}}"
                                              Description="{ext:Translate {x:Static i18N:Keys.AdvSeamlessDesc}}"
                                              IsChecked="{Binding IsSeamlessConnectionEnabled}"
