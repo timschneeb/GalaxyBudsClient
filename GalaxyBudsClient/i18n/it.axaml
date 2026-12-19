@@ -44,10 +44,10 @@ Destra: {1}</sys:String>
     <sys:String x:Key="adaptive">Adattivo</sys:String>
 
     <!--Dark Mode States-->
-    <sys:String x:Key="darkmode_disabled">Disattivata</sys:String>
-    <sys:String x:Key="darkmode_enabled">Attivata</sys:String>
-    <sys:String x:Key="darkmode_blur_enabled">Attivata, con effetto sfocatura</sys:String>
-    <sys:String x:Key="darkmode_mica_enabled">Attivata, con effetto mica</sys:String>
+    <sys:String x:Key="darkmode_disabled">Disattivato</sys:String>
+    <sys:String x:Key="darkmode_enabled">Attivato</sys:String>
+    <sys:String x:Key="darkmode_blur_enabled">Attivato, con effetto sfocatura</sys:String>
+    <sys:String x:Key="darkmode_mica_enabled">Attivato, con effetto mica</sys:String>
     <sys:String x:Key="darkmode_system">Usa impostazioni di sistema</sys:String>
 
     <!--Connection popup-->
@@ -61,9 +61,9 @@ Destra: {1}</sys:String>
     <!--Note: If a pair of Buds+ is connected then a plus sign will be appended to connpopup_title-->
 
     <!--Placement  (Buds+)-->
-    <sys:String x:Key="placement_disconnected">Disconnessi</sys:String>
-    <sys:String x:Key="placement_wearing">Indossati</sys:String>
-    <sys:String x:Key="placement_not_wearing">Inattivi</sys:String>
+    <sys:String x:Key="placement_disconnected">Disconnesso</sys:String>
+    <sys:String x:Key="placement_wearing">Indossato</sys:String>
+    <sys:String x:Key="placement_not_wearing">Inattivo</sys:String>
     <sys:String x:Key="placement_in_case">Nella custodia</sys:String>
     <sys:String x:Key="placement_charging">In carica</sys:String>
 
@@ -138,7 +138,7 @@ Destra: {1}</sys:String>
     <sys:String x:Key="event_eq_switch">Scorri preset equalizzatore</sys:String>
     <sys:String x:Key="event_anc_toggle">Attiva/disattiva cancellazione del rumore</sys:String>
     <sys:String x:Key="event_anc_switch_sensitivity">Cambia sensibilità ANC</sys:String>
-    <sys:String x:Key="event_nc_switch_one">Cambia controlli del rumore con un auricolare</sys:String>
+    <sys:String x:Key="event_nc_switch_one">Attiva/disattiva controlli del rumore con un auricolare</sys:String>
     <sys:String x:Key="event_touch_lock_toggle">Attiva/disattiva blocco tocchi</sys:String>
     <sys:String x:Key="event_double_edge_touch_toggle">Attiva/disattiva doppio tocco sul bordo</sys:String>
     <sys:String x:Key="event_conversation_toggle">Attiva/disattiva rilevamento conversazioni</sys:String>
@@ -158,7 +158,7 @@ Destra: {1}</sys:String>
     <sys:String x:Key="welcome_register">Configura i tuoi auricolari</sys:String>
     <sys:String x:Key="welcome_register_desc">Scegli e registra i tuoi Galaxy Buds</sys:String>
     <sys:String x:Key="welcome_textblock_p1">Questo Galaxy Buds Manager non è ufficiale e non è affiliato in alcun modo a Samsung.
-Questo programma è progettato per fornire molte più funzionalità rispetto all'app ufficiale Samsung Wearable. Alcune funzioni come la 'Modalità Gioco' funzionano solo su telefoni Samsung e non possono essere abilitate su PC.</sys:String>
+Questo programma è progettato per fornire molte più funzionalità rispetto all'app ufficiale Samsung Wearable. Alcune funzioni come la 'Modalità gioco' funzionano solo su telefoni Samsung e non possono essere abilitate su PC.</sys:String>
     <sys:String x:Key="welcome_android_hint_title">Informazioni importanti per gli utenti Android</sys:String>
     <sys:String x:Key="welcome_android_hint">Questa app è stata originariamente progettata per computer desktop. Le funzioni che richiedono che l'app sia in background, come le azioni touch personalizzate e le statistiche della batteria, non sono attualmente disponibili.
 Se l'app ufficiale Samsung Wearable è attiva insieme a questa, potrebbero verificarsi problemi di connessione. Assicurati di chiudere correttamente l'app ufficiale prima di procedere.</sys:String>
@@ -173,14 +173,14 @@ Se l'app ufficiale Samsung Wearable è attiva insieme a questa, potrebbero verif
     <sys:String x:Key="mainpage_noise">Controllo rumore</sys:String>
     <sys:String x:Key="mainpage_equalizer">Equalizzatore</sys:String>
     <sys:String x:Key="mainpage_advanced">Impostazioni avanzate</sys:String>
-    <sys:String x:Key="mainpage_system">Informazioni di sistema</sys:String>
+    <sys:String x:Key="mainpage_system">Sistema</sys:String>
 
     <!--Device selection page (setup)-->
     <sys:String x:Key="devsel_header">Seleziona i tuoi Galaxy Buds</sys:String>
     <sys:String x:Key="devsel_manual_pair_title">Il tuo dispositivo non è in elenco?</sys:String>
     <sys:String x:Key="devsel_manual_pair_description">Assicurati che i tuoi auricolari siano già stati accoppiati. Se non vengono ancora riconosciuti, prova a usare la connessione manuale.</sys:String>
     <sys:String x:Key="devsel_manual_pair">Connessione manuale</sys:String>
-    <sys:String x:Key="devsel_nodevices">Connetti e accoppia i tuoi auricolari prima</sys:String>
+    <sys:String x:Key="devsel_nodevices">Prima connetti e accoppia i tuoi auricolari</sys:String>
     <sys:String x:Key="devsel_nodevices_title">Nessun dispositivo accoppiato trovato</sys:String>
     <sys:String x:Key="devsel_invalid_selection">Seleziona un dispositivo valido</sys:String>
     <sys:String x:Key="devsel_winrt_title">Usa backend Bluetooth alternativo</sys:String>
@@ -208,6 +208,8 @@ Se l'app ufficiale Samsung Wearable è attiva insieme a questa, potrebbero verif
     <sys:String x:Key="touchpad_gesture_triple_desc">Traccia precedente</sys:String>
     <sys:String x:Key="touchpad_gesture_hold">Tocca e tieni premuto</sys:String>
     <sys:String x:Key="touchpad_gesture_hold_desc">Esegui azione personalizzata</sys:String>
+    <sys:String x:Key="touchpad_gesture_swipe">Scorrimento</sys:String>
+    <sys:String x:Key="touchpad_gesture_swipe_desc">Scorri verso l'alto o verso il basso per regolare il volume</sys:String>
     <sys:String x:Key="touchpad_gesture_double_for_call">Doppio tocco durante chiamata</sys:String>
     <sys:String x:Key="touchpad_gesture_double_for_call_desc">Rispondi o termina chiamata</sys:String>
     <sys:String x:Key="touchpad_gesture_hold_for_call">Tocca e tieni premuto in chiamata</sys:String>
@@ -231,6 +233,14 @@ Se l'app ufficiale Samsung Wearable è attiva insieme a questa, potrebbero verif
     <sys:String x:Key="touchpad_noise_control_mode_anc_amb">ANC ↔ Suono ambientale</sys:String>
     <sys:String x:Key="touchpad_noise_control_mode_anc_off">ANC ↔ Off</sys:String>
     <sys:String x:Key="touchpad_noise_control_mode_amb_off">Suono ambientale ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_adaptive">ANC ↔ Adattivo</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_amb_adaptive">Suono ambientale ↔ Adattivo</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_adaptive_off">Adattivo ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_amb_off">ANC ↔ Suono ambientale ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_adaptive_amb">ANC ↔ Adattivo ↔ Suono ambientale</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_anc_adaptive_off">ANC ↔ Adattivo ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_amb_adaptive_off">Suono ambientale ↔ Adattivo ↔ Off</sys:String>
+    <sys:String x:Key="touchpad_noise_control_mode_all">Tutte le modalità</sys:String>
 
     <!--Custom touchpad action page-->
     <sys:String x:Key="cact_header">Definisci un'azione personalizzata per il tocco prolungato</sys:String>
@@ -249,7 +259,7 @@ Se l'app ufficiale Samsung Wearable è attiva insieme a questa, potrebbero verif
     <sys:String x:Key="system_selftest_desc">Verifica che tutti i moduli degli auricolari funzionino correttamente</sys:String>
     <sys:String x:Key="system_factory_reset">Ripristino dati di fabbrica</sys:String>
     <sys:String x:Key="system_factory_reset_desc">Ripristina le impostazioni di fabbrica e scollega gli auricolari</sys:String>
-    <sys:String x:Key="system_pairing_mode">Accedi alla modalità di associazione</sys:String>
+    <sys:String x:Key="system_pairing_mode">Accedi alla modalità di accoppiamento</sys:String>
     <sys:String x:Key="system_pairing_mode_desc">Scollega gli auricolari da questo PC e rendili visibili ad altri dispositivi</sys:String>
     <sys:String x:Key="system_trace_core_dump">Scarica trace e core dump</sys:String>
     <sys:String x:Key="system_trace_core_dump_desc">Recupera i dati di debug grezzi dagli auricolari</sys:String>
@@ -281,7 +291,7 @@ Se l'app ufficiale Samsung Wearable è attiva insieme a questa, potrebbero verif
     <sys:String x:Key="system_serial">Numeri di serie</sys:String>
     <sys:String x:Key="system_build_info">Stringa di build</sys:String>
     <sys:String x:Key="system_battery_type">Tipo di batteria</sys:String>
-    <sys:String x:Key="system_sku">SKU dispositivo</sys:String>
+    <sys:String x:Key="system_sku">SKU dispositivi</sys:String>
     <sys:String x:Key="system_proximity">Misurazione di prossimità</sys:String>
     <sys:String x:Key="system_thermo">Misurazione termistore</sys:String>
     <sys:String x:Key="system_hall">Misurazione sensore Hall</sys:String>
@@ -289,11 +299,11 @@ Se l'app ufficiale Samsung Wearable è attiva insieme a questa, potrebbero verif
     <!--Note: system_accel only used on the self-test page-->
     <sys:String x:Key="system_adc_soc">Stato di carica ADC</sys:String>
     <!--Context: SoC = State of charge (battery percentage)-->
-    <sys:String x:Key="system_adc_voltage">Voltaggio ADC</sys:String>
+    <sys:String x:Key="system_adc_voltage">Tensione ADC</sys:String>
     <sys:String x:Key="system_adc_current">Corrente ADC</sys:String>
 
     <sys:String x:Key="selftest_header">Autoverifica</sys:String>
-    <sys:String x:Key="selftest_pass">Passato</sys:String>
+    <sys:String x:Key="selftest_pass">Superato</sys:String>
     <sys:String x:Key="selftest_fail">Fallito</sys:String>
     <sys:String x:Key="selftest_pass_long">Tutti i controlli sono stati superati</sys:String>
     <sys:String x:Key="selftest_fail_long">Uno o più controlli sono falliti</sys:String>
@@ -311,7 +321,7 @@ Se la trasmissione si blocca o il dispositivo si scollega prematuramente, dovrai
     <sys:String x:Key="coredump_dl_save_fail_title">Salvataggio del dump fallito</sys:String>
     <sys:String x:Key="coredump_dl_save_fail">Impossibile copiare il dump dalla posizione temporanea. Motivo: {0}</sys:String>
     <sys:String x:Key="coredump_dl_save_success_title">Dump salvati con successo</sys:String>
-    <sys:String x:Key="coredump_dl_save_success">{0} dump sono stati scritti in '{1}'</sys:String>
+    <sys:String x:Key="coredump_dl_save_success">{0} dump salvato/i in '{1}'</sys:String>
     <sys:String x:Key="coredump_dl_save_dialog_title">Seleziona una cartella di download...</sys:String>
 
     <!-- Hidden AT modes -->
@@ -375,7 +385,7 @@ Se la trasmissione si blocca o il dispositivo si scollega prematuramente, dovrai
     <sys:String x:Key="batt_hist_last_7_days">Ultimi 7 giorni</sys:String>
     <sys:String x:Key="batt_hist_overlay_none">Nessun overlay</sys:String>
     <sys:String x:Key="batt_hist_overlay_noise_controls">Controlli del rumore</sys:String>
-    <sys:String x:Key="batt_hist_overlay_wearing">Stato d'uso (indossati)</sys:String>
+    <sys:String x:Key="batt_hist_overlay_wearing">Stato d'uso</sys:String>
     <sys:String x:Key="batt_hist_overlay_host_device">Dispositivo host</sys:String>
     <sys:String x:Key="batt_hist_overlay_legend">{0} (Overlay)</sys:String>
     <sys:String x:Key="batt_hist_tools_pan_and_zoom">Sposta e zooma</sys:String>
@@ -384,18 +394,18 @@ Se la trasmissione si blocca o il dispositivo si scollega prematuramente, dovrai
     <sys:String x:Key="batt_hist_show_legend">Mostra legenda</sys:String>
     <sys:String x:Key="batt_hist_measure_difference_display">Differenza: {0}</sys:String>
     <sys:String x:Key="batt_hist_measure_timespan_display">Intervallo di tempo: {0}</sys:String>
-    <sys:String x:Key="batt_hist_measure_timespan_unit_long">d' giorni, 'hh'h:'mm':'ss</sys:String> <!-- This is a time span format string. It produces a string like: 2 day(s), 03h:10:01 -->
+    <sys:String x:Key="batt_hist_measure_timespan_unit_long">d' g, 'hh'h:'mm':'ss</sys:String> <!-- This is a time span format string. It produces a string like: 2 day(s), 03h:10:01 -->
     <sys:String x:Key="batt_hist_time_span_tip_title">Intervallo di tempo</sys:String>
     <sys:String x:Key="batt_hist_control_tip_title">Controlli del mouse</sys:String>
     <sys:String x:Key="batt_hist_control_tip">Trascina il grafico per spostarti all'interno.
-    
+
 Scorri per ingrandire orizzontalmente e verticalmente.
 
 Passa il cursore sull'asse X o Y e scorri per ingrandire solo in quella direzione. Scorrere sull'asse X (tempo) lo allargherà o restringerà, ad esempio.</sys:String>
     <sys:String x:Key="batt_hist_overlay_tip_title">Overlay</sys:String>
     <sys:String x:Key="batt_hist_overlay_tip">Puoi usare gli overlay per aggiungere ulteriore contesto al grafico.
 
-Controlli del rumore: Mostra quali controlli erano attivati.
+Controlli del rumore: Mostra quali controlli erano attivati o disattivati.
 
 Stato d'uso: Mostra se gli auricolari erano indossati.
 
@@ -404,7 +414,7 @@ Dispositivo host: Mostra quale auricolare sta ospitando la connessione Bluetooth
 I dati dell'overlay possono essere difficili da leggere per intervalli di tempo molto ampi. Passa il cursore sull'asse X e scorri in su per ingrandire un lasso di tempo specifico che vuoi ispezionare.</sys:String>
     <sys:String x:Key="batt_hist_tools_tip_title">Strumenti</sys:String>
     <sys:String x:Key="batt_hist_tools_tip">Sposta e zooma: Modalità predefinita. Naviga all'interno del grafico.
-    
+
 Misura tempo: Seleziona un intervallo orizzontale per misurare il tempo trascorso tra l'inizio e la fine della selezione.
 
 Misura livello: Seleziona un intervallo verticale per misurare la differenza nel livello della batteria tra l'inizio e la fine della selezione.</sys:String>
@@ -423,7 +433,7 @@ Misura livello: Seleziona un intervallo verticale per misurare la differenza nel
     <sys:String x:Key="settings_transitions_description">Abilita le animazioni di scorrimento</sys:String>
     <sys:String x:Key="settings_localization_disable">Lingua</sys:String>
     <sys:String x:Key="settings_localization_description">Cambia la lingua dell'app</sys:String>
-    <sys:String x:Key="settings_minimize_tray">Riduci a icona</sys:String>
+    <sys:String x:Key="settings_minimize_tray">Riduci nell'area di notifica</sys:String>
     <sys:String x:Key="settings_minimize_tray_description">Mantieni in background invece di terminare l'app</sys:String>
     <sys:String x:Key="settings_realistic_earbud_icons">Usa immagini realistiche degli auricolari</sys:String>
     <sys:String x:Key="settings_realistic_earbud_icons_description">Mostra immagini realistiche e sensibili al colore dei tuoi auricolari, se supportato</sys:String>
@@ -462,6 +472,16 @@ Misura livello: Seleziona un intervallo verticale per misurare la differenza nel
     <sys:String x:Key="settings_crowd_crashreport">Consenti report sui crash dell'app</sys:String>
     <sys:String x:Key="settings_crowd_crashreport_description">Invia automaticamente i report tramite Sentry in caso di crash o errori irreversibili. Questo mi aiuta a risolvere i problemi dell'app molto più velocemente.</sys:String>
 
+    <!--Settings >>> Multipoint-->
+    <sys:String x:Key="settings_multipoint_header">Multipoint</sys:String>
+    <sys:String x:Key="settings_multipoint_auto">Sblocca multipoint senza account Samsung</sys:String>
+    <sys:String x:Key="settings_multipoint_auto_description">Normalmente gli auricolari si disconnettono dal telefono appena si collega un dispositivo non Samsung, a meno che non sia stato effettuato l'accesso nell'app Galaxy Wearable. Abilitando questa opzione viene scritto il marcatore di versione mancante sugli auricolari ogni volta che si connettono, permettendo a entrambi i dispositivi di restare connessi. Gli auricolari conservano il marcatore solo finché non si spengono, quindi riporli nella custodia lo rimuove.</sys:String>
+    <sys:String x:Key="settings_multipoint_apply">Applica ora</sys:String>
+    <sys:String x:Key="settings_multipoint_apply_description">Scrivi nuovamente il marcatore. Gli auricolari si disconnetteranno e si riconnetteranno brevemente.</sys:String>
+    <sys:String x:Key="settings_multipoint_applied">Gli auricolari hanno confermato l'impostazione multipoint. Collega un secondo dispositivo per testarla.</sys:String>
+    <sys:String x:Key="settings_multipoint_unconfirmed">Gli auricolari non hanno confermato l'impostazione multipoint. Collega un secondo dispositivo per verificare se entrambi restano connessi.</sys:String>
+    <sys:String x:Key="settings_multipoint_failed">Impossibile sbloccare il multipoint. Assicurati che gli auricolari siano connessi e riprova.</sys:String>
+
     <!--Factory reset-->
     <sys:String x:Key="factory_header">Ripristino dati di fabbrica</sys:String>
     <sys:String x:Key="factory_confirmation">Sei sicuro di voler ripristinare gli auricolari alle impostazioni di fabbrica?
@@ -469,7 +489,7 @@ Questo rimuoverà tutti i dati e le impostazioni dai tuoi auricolari.
 
 Assicurati che entrambi gli auricolari siano accesi prima di continuare.</sys:String>
     <sys:String x:Key="factory_error_title">Ripristino fallito</sys:String>
-    <sys:String x:Key="factory_error">Il dispositivo ha restituito il codice errore: {0}
+    <sys:String x:Key="factory_error">Il dispositivo ha restituito il codice di errore: {0}
 
 Assicurati che entrambi gli auricolari siano accesi e raggiungibili.
 Potresti dover riconnettere manualmente i tuoi auricolari.</sys:String>
@@ -522,10 +542,22 @@ Potresti dover riconnettere manualmente i tuoi auricolari.</sys:String>
     <!--Noise control-->
     <sys:String x:Key="nc_header">Controllo del rumore</sys:String>
     <sys:String x:Key="nc_as_anc_description">Riduci i rumori di fondo</sys:String>
+    <sys:String x:Key="nc_adaptive_description">Combina automaticamente ANC e suono ambientale in base all'ambiente circostante</sys:String>
+    <sys:String x:Key="nc_auto_pause">Pausa e ripresa automatica</sys:String>
+    <sys:String x:Key="nc_auto_pause_description">Metti in pausa la riproduzione quando rimuovi un auricolare e riprendila quando lo indossi di nuovo</sys:String>
+    <sys:String x:Key="nc_adaptive_volume">Volume adattivo</sys:String>
+    <sys:String x:Key="nc_adaptive_volume_description">Regola automaticamente il volume multimediale in base all'ambiente</sys:String>
+    <sys:String x:Key="nc_siren_detect">Rilevamento sirene</sys:String>
+    <sys:String x:Key="nc_siren_detect_description">Abbassa automaticamente il volume multimediale quando viene rilevata una sirena nelle vicinanze</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction">Riduzione suoni forti</sys:String>
+    <sys:String x:Key="nc_loud_sound_reduction_description">Riduci il volume dei rumori forti in modalità suono ambientale</sys:String>
+    <sys:String x:Key="eq_adaptive">Equalizzatore adattivo</sys:String>
+    <sys:String x:Key="eq_adaptive_description">Ottimizza automaticamente il suono in base all'aderenza degli auricolari</sys:String>
     <sys:String x:Key="nc_one_earbud">Controllo del rumore con un auricolare</sys:String>
     <sys:String x:Key="nc_one_earbud_description">I controlli del rumore richiedono normalmente due auricolari per prevenire fastidi, abilita questa opzione per consentirlo con un solo auricolare</sys:String>
     <sys:String x:Key="nc_anc_level">Sensibilità alta</sys:String>
     <sys:String x:Key="nc_anc_level_description">Effetto di cancellazione del rumore più intenso</sys:String>
+    <sys:String x:Key="nc_anc_strength">Intensità cancellazione del rumore</sys:String>
     <sys:String x:Key="nc_ambient">Personalizza suono ambientale</sys:String>
     <sys:String x:Key="nc_ambient_description">Configura tono e volume del suono ambientale (se disponibile)</sys:String>
     <sys:String x:Key="nc_voicedetect">Rilevamento conversazioni</sys:String>
@@ -541,9 +573,12 @@ Potresti dover riconnettere manualmente i tuoi auricolari.</sys:String>
     <sys:String x:Key="nc_as_custom_volume_l">Volume suono ambientale (sinistra)</sys:String>
     <sys:String x:Key="nc_as_custom_volume_r">Volume suono ambientale (destra)</sys:String>
     <sys:String x:Key="nc_as_custom_tone">Tono suono ambientale</sys:String>
+    <sys:String x:Key="nc_as_voice_boost">Amplifica le voci davanti a te</sys:String>
+    <sys:String x:Key="nc_as_voice_boost_description">Indossa almeno un auricolare e termina eventuali chiamate prima di regolare questa impostazione.</sys:String>
+    <sys:String x:Key="nc_as_noise_reduction">Riduzione del rumore di fondo</sys:String>
     <sys:String x:Key="nc_as_custom_tone_clear">Cristallino</sys:String>
     <sys:String x:Key="nc_as_custom_tone_soft">Delicato</sys:String>
-    <sys:String x:Key="nc_as_custom_tone_neutral">Neutrale</sys:String>
+    <sys:String x:Key="nc_as_custom_tone_neutral">Neutro</sys:String>
     <sys:String x:Key="nc_as_custom_vol_normal">Normale</sys:String>
 
     <!--Ambient sound-->
@@ -563,8 +598,12 @@ Potresti dover riconnettere manualmente i tuoi auricolari.</sys:String>
 
     <!--Advanced page-->
     <sys:String x:Key="adv_header">Impostazioni avanzate</sys:String>
+    <sys:String x:Key="adv_voice_commands">Comandi vocali</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection">Cambio automatico sinistra e destra</sys:String>
+    <sys:String x:Key="adv_automatic_ear_detection_desc">Assegna i canali audio sinistro e destro in base all'orecchio in cui si trova ciascun auricolare.</sys:String>
+    <sys:String x:Key="adv_voice_commands_desc">Controlla riproduzione, volume e chiamate con la voce. I tuoi auricolari ascoltano i comandi in {0}.</sys:String>
     <sys:String x:Key="adv_seamless">Connessione auricolari senza interruzioni</sys:String>
-    <sys:String x:Key="adv_seamless_desc">Passa rapidamente ai dispositivi nelle vicinanze senza disconnettere gli auricolari o attivare la modalità di associazione</sys:String>
+    <sys:String x:Key="adv_seamless_desc">Passa rapidamente ai dispositivi nelle vicinanze senza disconnettere gli auricolari o attivare la modalità di accoppiamento</sys:String>
     <sys:String x:Key="adv_pause_playback">Metti in pausa la riproduzione se gli auricolari non sono indossati</sys:String>
     <sys:String x:Key="adv_pause_playback_desc">Invia un evento globale di riproduzione/pausa quando entrambi i sensori di prossimità sono scoperti (solo Desktop)</sys:String>
     <sys:String x:Key="adv_resume_playback">Riprendi la riproduzione se gli auricolari vengono indossati</sys:String>
@@ -575,6 +614,8 @@ Potresti dover riconnettere manualmente i tuoi auricolari.</sys:String>
     <sys:String x:Key="adv_callpath_desc">Riproduci le chiamate tramite gli auricolari quando sono nelle tue orecchie e tramite l'altoparlante del computer quando non lo sono</sys:String>
     <sys:String x:Key="adv_extra_clear_call">Rendi più nitido l'audio in chiamata</sys:String>
     <sys:String x:Key="adv_extra_clear_call_desc">Aumenta la chiarezza delle chiamate. Molto utile quando ti trovi in un ambiente rumoroso e usi gli auricolari. Consuma più batteria.</sys:String>
+    <sys:String x:Key="adv_adjust_sound_sync">Modalità gioco</sys:String>
+    <sys:String x:Key="adv_adjust_sound_sync_desc">Riduci al minimo la latenza audio (funziona solo utilizzando il codec Bluetooth SSC)</sys:String>
     <sys:String x:Key="adv_passthrough">Allevia la pressione con il suono ambientale</sys:String>
     <sys:String x:Key="adv_passthrough_desc">Questo può prevenire una sensazione di ovattamento o compressione quando non stai usando la cancellazione attiva del rumore</sys:String>
     <sys:String x:Key="adv_hotkey">Scorciatoie da tastiera</sys:String>
@@ -613,11 +654,11 @@ La rimappatura è attiva solo su questo dispositivo. Se connetti i tuoi auricola
     <sys:String x:Key="connlost_troubleshoot">Risoluzione problemi</sys:String>
     <sys:String x:Key="connlost_troubleshoot_title">Come risolvere i problemi di connessione</sys:String>
     <sys:String x:Key="connlost_troubleshoot_content">Assicurati che l'app ufficiale Samsung Wearable per i Galaxy Buds non stia tentando di connettersi ai tuoi auricolari in background.
-Altrimenti, riscontrerai frequentissimi problemi di perdita di connessione poiché la loro app cercherà ripetutamente di assumere il controllo sugli auricolari.
+Altrimenti, riscontrerai frequentissimi problemi di perdita di connessione poiché l'app ufficiale cercherà ripetutamente di assumere il controllo sugli auricolari.
 
 Puoi scegliere una di queste soluzioni per risolvere il problema:
 
-• Disaccoppia gli auricolari dall'app Wearable. (Nell'app Wearable, apri il menu ad hamburger, seleziona 'Gestisci dispositivi' ed elimina gli auricolari dall'elenco).
+• Disaccoppia gli auricolari dall'app Wearable. (Nell'app Wearable, apri il menu a tre linee, seleziona 'Gestisci dispositivi' ed elimina gli auricolari dall'elenco).
 
 • Disinstalla del tutto il plugin Galaxy Buds per l'app Samsung Wearable.
 
@@ -626,16 +667,15 @@ Puoi scegliere una di queste soluzioni per risolvere il problema:
 
     <!-- Pairing mode -->
     <sys:String x:Key="connlost_disconnected">Dispositivo disconnesso</sys:String>
-    <sys:String x:Key="pairingmode_done">Gli auricolari sono entrati in modalità di associazione e ora sono disconnessi da questo dispositivo.</sys:String>
+    <sys:String x:Key="pairingmode_done">Gli auricolari sono entrati in modalità di accoppiamento e ora sono disconnessi da questo dispositivo.</sys:String>
 
     <!--Firmware update disclaimer-->
     <sys:String x:Key="fw_disclaimer">Avvertenza</sys:String>
     <sys:String x:Key="fw_disclaimer_desc">Questo strumento di aggiornamento del firmware è un'accurata replica di quello ufficiale presente nell'app Android di Samsung. Ho testato minuziosamente questa implementazione in varie circostanze (funzionamento normale, perdita di connessione, pacchetti Bluetooth intenzionalmente corrotti, ecc.) senza mai riscontrare alcun problema. Tuttavia, non mi assumo alcuna responsabilità per eventuali malfunzionamenti, dal momento che gli aggiornamenti software modificano componenti di sistema vitali e dovrebbero essere sempre maneggiati con attenzione.
-    
-DOWNGRADE: Sebbene sia possibile effettuare il downgrade a versioni precedenti del firmware (e finora non ho mai riscontrato problemi nel farlo), ciò potrebbe causare malfunzionamenti inaspettati e andrebbe fatto solo se strettamente necessario. Un ripristino ai dati di fabbrica dopo il downgrade è raccomandato ma di solito non essenziale.
 
-FLASH PERSONALIZZATO: È possibile anche caricare file firmware direttamente dal tuo hard disk. NON flashare sul tuo dispositivo binari firmware progettati per ALTRI modelli.  
-    
+DOWNGRADE: Sebbene sia possibile effettuare il downgrade a versioni precedenti del firmware (e finora non ho mai riscontrato problemi nel farlo), ciò potrebbe causare malfunzionamenti inaspettati e andrebbe fatto solo se strettamente necessario. Un ripristino ai dati di fabbrica dopo il downgrade è raccomandato ma di solito non essenziale.
+FLASH PERSONALIZZATO: È possibile anche caricare file firmware direttamente dal tuo hard disk. NON flashare sul tuo dispositivo binari firmware progettati per ALTRI modelli.
+
 Questa applicazione è distribuita con licenza GPLv3. Utilizzandola, accetti la licenza e le sue limitazioni di responsabilità. Premi 'Continua' per accettare.</sys:String>
 
     <!--Firmware selection-->
@@ -656,12 +696,12 @@ Questa applicazione è distribuita con licenza GPLv3. Utilizzandola, accetti la 
     <sys:String x:Key="fw_select_no_results_short">Nessun aggiornamento trovato</sys:String>
     <sys:String x:Key="fw_select_verify_fail">Verifica del firmware fallita</sys:String>
     <sys:String x:Key="fw_select_verify_model_mismatch_fail">Rilevata una mancata corrispondenza del modello! Il trasferimento del firmware è stato annullato.
-    
-Stai tentando di flashare un firmware per il {0} sul tuo {1}. Ciò potrebbe rendere permanentemente inutilizzabili (brick) i tuoi auricolari.</sys:String>
-    <sys:String x:Key="fw_select_confirm">Stai per flashare '{0}' sul tuo dispositivo '{1}'</sys:String>
-    <sys:String x:Key="fw_select_confirm_desc">Assicurati che queste informazioni siano corrette, altrimenti premi 'Annulla' e ricontrolla. 
 
-Se possibile, controlla che entrambi gli auricolari siano connessi prima di iniziare. Non ci saranno problemi se la connessione dovesse fallire durante il trasferimento dell'aggiornamento. In tal caso, gli auricolari annulleranno automaticamente il processo di trasferimento e usciranno dalla modalità di aggiornamento firmware. 
+Stai tentando di flashare un firmware per {0} sui tuoi {1}. Ciò potrebbe rendere permanentemente inutilizzabili (brick) i tuoi auricolari.</sys:String>
+    <sys:String x:Key="fw_select_confirm">Stai per flashare '{0}' sul tuo dispositivo '{1}'</sys:String>
+    <sys:String x:Key="fw_select_confirm_desc">Assicurati che queste informazioni siano corrette, altrimenti premi 'Annulla' e ricontrolla.
+
+Se possibile, controlla che entrambi gli auricolari siano connessi prima di iniziare. Non ci saranno problemi se la connessione dovesse fallire durante il trasferimento dell'aggiornamento. In tal caso, gli auricolari annulleranno automaticamente il processo di trasferimento e usciranno dalla modalità di aggiornamento firmware.
 
 Premi 'Continua' per avviare l'aggiornamento.</sys:String>
 
@@ -675,20 +715,20 @@ Premi 'Continua' per avviare l'aggiornamento.</sys:String>
     <sys:String x:Key="fw_upload_progress">Caricamento aggiornamento firmware in corso... {0}%</sys:String>
     <sys:String x:Key="fw_upload_progress_size">({0}/{1} KB)</sys:String>
     <sys:String x:Key="fw_upload_progress_stats_mtu">Maximum transfer unit (MTU): {0} byte</sys:String>
-    <sys:String x:Key="fw_upload_progress_stats_offset">Elaborazione dei dati dall'offset 0x{0:X6} al 0x{1:X6}</sys:String>
+    <sys:String x:Key="fw_upload_progress_stats_offset">Elaborazione dei dati dall'offset 0x{0:X6} a 0x{1:X6}</sys:String>
     <sys:String x:Key="fw_upload_progress_stats_segment">Caricamento segmento #{0} ({1} byte, checksum 0x{2:X6})</sys:String>
 
     <!--Firmware parse errors-->
-    <sys:String x:Key="fw_fail_no_magic">Questo non è un binario del firmware valido. Trovato valore magico non valido nell'intestazione del file.</sys:String>
+    <sys:String x:Key="fw_fail_no_magic">Questo non è un binario del firmware valido. Firma non valida nell'intestazione del file.</sys:String>
     <sys:String x:Key="fw_fail_size_null">Questo binario del firmware ha una dimensione pari a zero e non può essere usato per il flash. Scegline un altro.</sys:String>
     <sys:String x:Key="fw_fail_no_segments">Questo binario del firmware non contiene segmenti binari ed è vuoto. Scegline un altro.</sys:String>
-    <sys:String x:Key="fw_fail_unknown">Errore imprevisto durante la decodifica del binario del firmware. L'archivio potrebbe essere corrotto.  
+    <sys:String x:Key="fw_fail_unknown">Errore imprevisto durante la decodifica del binario del firmware. L'archivio potrebbe essere corrotto.
 
 Dettagli:</sys:String>
 
     <!--Firmware transfer errors-->
     <sys:String x:Key="fw_fail_connection">Connessione al dispositivo persa. Il trasferimento del firmware è stato annullato.</sys:String>
-    <sys:String x:Key="fw_fail_session">Apertura di una nuova sessione fallita. Il dispositivo ha restituito il codice errore ({0})</sys:String>
+    <sys:String x:Key="fw_fail_session">Apertura di una nuova sessione fallita. Il dispositivo ha restituito il codice di errore ({0})</sys:String>
     <sys:String x:Key="fw_fail_copy">Copia del binario del firmware fallita. Riconnetti e riprova. Codice di errore restituito dal dispositivo: {0}</sys:String>
     <sys:String x:Key="fw_fail_verify">Verifica/installazione del binario del firmware fallita. Riconnetti e riprova. Codice di errore restituito dal dispositivo: {0}</sys:String>
     <sys:String x:Key="fw_fail_connection_precheck">Il dispositivo non è attualmente connesso. Controlla le impostazioni Bluetooth del tuo sistema e riconnetti.</sys:String>
@@ -732,6 +772,39 @@ Dettagli:</sys:String>
     <sys:String x:Key="rename_label">Nuovo nome del dispositivo</sys:String>
     <sys:String x:Key="rename_reading_name">Lettura del nome attuale...</sys:String>
     <sys:String x:Key="rename_ok_title">Auricolari rinominati</sys:String>
-    <sys:String x:Key="rename_ok">I tuoi auricolari sono stati rinominati con successo! 
+    <sys:String x:Key="rename_ok">I tuoi auricolari sono stati rinominati con successo!
 Il cambio di nome potrebbe non essere rilevato dai dispositivi (incluso questo) finché non disaccoppi e riaccoppi i tuoi auricolari.</sys:String>
+
+    <!--360 Audio / Spatial Audio-->
+    <sys:String x:Key="page_spatial_audio">Audio 360</sys:String>
+    <sys:String x:Key="spatial_audio_desc">Tracciamento dinamico della testa e suono spaziale a 360°</sys:String>
+    <sys:String x:Key="spatial_enable">Abilita tracciamento della testa</sys:String>
+    <sys:String x:Key="spatial_enable_desc">Attiva i sensori di movimento interni per tracciare l'orientamento della testa</sys:String>
+    <sys:String x:Key="spatial_recenter">Ricentra orientamento</sys:String>
+    <sys:String x:Key="spatial_recenter_desc">Reimposta l'orientamento frontale verso il punto che stai guardando</sys:String>
+    <sys:String x:Key="spatial_demo_play">Riproduci demo Audio 360</sys:String>
+    <sys:String x:Key="spatial_demo_stop">Interrompi demo Audio 360</sys:String>
+    <sys:String x:Key="spatial_demo_desc">Riproduce un segnale acustico spaziale interattivo che si muove in 3D intorno a te mentre ruoti la testa</sys:String>
+    <sys:String x:Key="spatial_broadcast_osc">Trasmetti tramite OSC (DAW / Plugin)</sys:String>
+    <sys:String x:Key="spatial_broadcast_osc_desc">Invia yaw, pitch, roll e quaternione in tempo reale a localhost:9000</sys:String>
+    <sys:String x:Key="spatial_broadcast_opentrack">Trasmetti ai giochi (OpenTrack)</sys:String>
+    <sys:String x:Key="spatial_broadcast_opentrack_desc">Invia pacchetti UDP FreeTrack / OpenTrack a localhost:4242 per simulatori di volo e guida</sys:String>
+    <sys:String x:Key="spatial_tracking_active">Tracciamento attivo</sys:String>
+    <sys:String x:Key="spatial_tracking_inactive">Tracciamento interrotto</sys:String>
+    <sys:String x:Key="spatial_speaker_angle">Ampiezza scena sonora virtuale</sys:String>
+    <sys:String x:Key="spatial_speaker_angle_desc">Regola l'angolo stereo degli altoparlanti anteriori virtuali</sys:String>
+    <sys:String x:Key="spatial_ambience">Riverbero ambiente</sys:String>
+    <sys:String x:Key="spatial_ambience_desc">Simula i riflessi acustici di uno studio per esternalizzare il suono</sys:String>
+    <sys:String x:Key="spatial_system_audio">Audio 360 di sistema</sys:String>
+    <sys:String x:Key="spatial_system_audio_desc">Applica il tracciamento della testa a 360° a tutto l'audio di sistema (Spotify, YouTube, film, giochi)</sys:String>
+    <sys:String x:Key="spatial_blackhole_status_ok">Driver virtuale BlackHole 2ch pronto</sys:String>
+    <sys:String x:Key="spatial_blackhole_status_restart_needed">BlackHole installato, riavvia CoreAudio per attivarlo</sys:String>
+    <sys:String x:Key="spatial_blackhole_status_missing">BlackHole 2ch richiesto su macOS</sys:String>
+    <sys:String x:Key="spatial_blackhole_missing_desc">Per acquisire l'audio di sistema di macOS per la spazializzazione a 360°, è necessario il driver gratuito e open-source BlackHole 2ch.</sys:String>
+    <sys:String x:Key="spatial_blackhole_howto">Come usarlo: seleziona 'BlackHole 2ch' come uscita audio di macOS, quindi attiva l'interruttore qui sopra per ascoltare tutto a 360°.</sys:String>
+    <sys:String x:Key="spatial_blackhole_install">Installa BlackHole (Homebrew)</sys:String>
+    <sys:String x:Key="spatial_blackhole_restart">Riavvia CoreAudio (attiva driver)</sys:String>
+    <sys:String x:Key="spatial_open_audio_midi">Apri Configurazione MIDI Audio</sys:String>
+    <sys:String x:Key="spatial_open_sound_pref">Apri Impostazioni suono</sys:String>
+    <sys:String x:Key="spatial_windows_info">Su Windows, l'audio di sistema viene acquisito nativamente tramite WASAPI Loopback senza bisogno di driver virtuali di terze parti. Il tracciamento della testa può anche essere trasmesso ai giochi per PC tramite OpenTrack (porta 4242) o a VRChat tramite OSC (porta 9000).</sys:String>
 </ResourceDictionary>
