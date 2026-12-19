@@ -15,6 +15,13 @@ public class SetOtherOptionTests
         Decode(Models.Buds3Pro, payload).Should().Be(expected.ToString());
     }
 
+    [TestCase(1, TouchOptions.OtherL)]
+    [TestCase(0, TouchOptions.OtherR)]
+    public void Buds3_SideFlag_SelectsCustomAction(byte payload, TouchOptions expected)
+    {
+        Decode(Models.Buds3, payload).Should().Be(expected.ToString());
+    }
+
     [TestCase(Models.Buds3Pro, 5, TouchOptions.OtherL)]
     [TestCase(Models.Buds3Pro, 6, TouchOptions.OtherR)]
     [TestCase(Models.Buds2Pro, 5, TouchOptions.OtherL)]
