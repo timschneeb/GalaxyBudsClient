@@ -23,11 +23,12 @@ public class LockTouchpadTests
             HoldTapOn = false,
             DoubleTapCallOn = true,
             HoldTapCallOn = false,
-            SwipeOn = true
+            SwipeOn = true,
+            QuickLaunch = 2
         }.Encode();
 
         message.TargetModel.Should().Be(model);
-        message.Payload.Should().Equal(1, 1, 0, 1, 0, 1, 0, 1, 1, 1);
+        message.Payload.Should().Equal(1, 1, 0, 1, 0, 1, 0, 1, 2, 1);
     }
 
     [TestCase(Models.Buds4)]

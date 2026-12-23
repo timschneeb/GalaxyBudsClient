@@ -19,12 +19,15 @@ public class LockTouchpadEncoder : BaseMessageEncoder
     /// <summary>Buds4 only: volume swipe gesture.</summary>
     public bool SwipeOn { get; init; }
 
+    /// <summary>Buds4 only: echo the last value reported by the earbuds.</summary>
+    public byte QuickLaunch { get; init; }
+
     public override SppMessage Encode()
     {
         if (TargetModel is Models.Buds4 or Models.Buds4Pro)
         {
-            // R540 and R640 use the first eight bytes for gestures. The app sends
-            // 1 for both quick launch and the unused final byte.
+            // R540 and R640 use the first eight bytes for gestures and store the
+            // ninth as the quick launch setting. The final byte is unused.
             return new SppMessage(MsgIds.LOCK_TOUCHPAD, MsgTypes.Request,
             [
                 (byte)1,
@@ -35,7 +38,7 @@ public class LockTouchpadEncoder : BaseMessageEncoder
                 (byte)(DoubleTapCallOn ? 1 : 0),
                 (byte)(HoldTapCallOn ? 1 : 0),
                 (byte)(SwipeOn ? 1 : 0),
-                (byte)1,
+                QuickLaunch,
                 (byte)1
             ], TargetModel);
         }
