@@ -710,9 +710,7 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                         else if (TargetModel is Models.Buds4 or Models.Buds4Pro)
                         {
                             // Buds4 generation tail (verified against the official
-                            // Galaxy Buds app, kk/yn message parsers). An extra
-                            // autoAdjustSound byte at payload[41] shifts all
-                            // following fields compared to the Buds3 (Pro) layout.
+                            // Galaxy Buds app, kk/yn message parsers).
                             try
                             {
                                 AutoAdjustSound = reader.ReadBoolean(); // [41]
@@ -766,16 +764,17 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                         }
                         else // >= Buds3
                         {
-                            SpatialAudioHeadTracking = reader.ReadBoolean();
-                            
-                            var chargingStatus = reader.ReadByte();
+                            AutoAdjustSound = reader.ReadBoolean(); // [41]
+                            SpatialAudioHeadTracking = reader.ReadBoolean(); // [42]
+
+                            var chargingStatus = reader.ReadByte(); // [43]
                             IsLeftCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 4) == 16;
                             IsRightCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 2) == 4;
                             IsCaseCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 0) == 1;
 
                             // Reported by Buds3/Buds3 Pro/Buds4/Buds4 Pro, but only exposed on Buds2 Pro.
                             // Consume it to keep the following fields aligned.
-                            ExtraClearCallSound = reader.ReadBoolean();
+                            ExtraClearCallSound = reader.ReadBoolean(); // [44]
                             if(reader.PeekChar() != -1)
                                 ExtraHighAmbientEnabled = reader.ReadBoolean();
                             if(reader.PeekChar() != -1)
@@ -794,7 +793,7 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                             {
                                 try
                                 {
-                                    AdaptSoundEnabled = reader.ReadBoolean();
+                                    QuickLaunchAdvanced = reader.ReadByte(); // [51]
                                 }
                                 catch (EndOfStreamException ex)
                                 {
@@ -816,10 +815,10 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                             {
                                 try
                                 {
-                                    LightingControl = reader.ReadByte();
-                                    DoublePinchAndHoldAdvanced = reader.ReadByte();
-                                    SirenDetect = reader.ReadBoolean();
-                                    AdaptSoundEnabled = reader.ReadBoolean();
+                                    LightingControl = reader.ReadByte(); // [51]
+                                    DoublePinchAndHoldAdvanced = reader.ReadByte(); // [52]
+                                    SirenDetect = reader.ReadBoolean(); // [53]
+                                    AdaptSoundEnabled = reader.ReadBoolean(); // [54]
                                 }
                                 catch (EndOfStreamException ex)
                                 {
