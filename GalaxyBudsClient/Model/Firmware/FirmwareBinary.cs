@@ -55,6 +55,11 @@ public class FirmwareBinary
                 throw new FirmwareParseException(FirmwareParseException.ErrorCodes.SizeZero,
                     Strings.FwFailSizeNull);
             }
+            if (TotalSize != data.Length)
+            {
+                throw new FirmwareParseException(FirmwareParseException.ErrorCodes.Corrupted,
+                    Strings.FwFailCorrupted);
+            }
             
             SegmentsCount = reader.ReadInt32();
             if (SegmentsCount == 0)
@@ -67,8 +72,14 @@ public class FirmwareBinary
             for (var i = 0; i < SegmentsCount; i++)
             {
                 Segments[i] = new FirmwareSegment(reader, fullAnalysis);
+                if (!Segments[i].IsIntact)
+                {
+                    throw new FirmwareParseException(FirmwareParseException.ErrorCodes.Corrupted,
+                        Strings.FwFailCorrupted);
+                }
             }
 
+            // Not verified: newer models don't use a plain CRC-32 of the file here
             reader.BaseStream.Seek(-4, SeekOrigin.End);
             Crc32 = reader.ReadInt32();
 

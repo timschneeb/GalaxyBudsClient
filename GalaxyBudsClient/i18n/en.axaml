@@ -722,6 +722,7 @@ Press 'Continue' to start the update.</sys:String>
     <sys:String x:Key="fw_fail_no_magic">This is not a valid firmware binary. Invalid magic value found in file header.</sys:String>
     <sys:String x:Key="fw_fail_size_null">This firmware binary has its size set to zero and cannot be used for flashing. Please choose another one.</sys:String>
     <sys:String x:Key="fw_fail_no_segments">This firmware binary does not contain any binary segments and is empty. Please choose another one.</sys:String>
+    <sys:String x:Key="fw_fail_corrupted">This firmware file is incomplete or damaged. Please download it again.</sys:String>
     <sys:String x:Key="fw_fail_unknown">Unexpected error while decoding the firmware binary. This firmware archive might be corrupted.
 
 Details:</sys:String>
