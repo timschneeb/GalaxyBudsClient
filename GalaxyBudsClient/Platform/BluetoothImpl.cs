@@ -545,30 +545,47 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         {
             foreach (var message in SppMessage.DecodeRawChunk(data, targetModel, AlternativeModeEnabled))
             {
-                if (AlternativeModeEnabled)
+                try
                 {
-                    MessageReceivedAlternative?.Invoke(this, new SppAlternativeMessage(message));
+                    if (AlternativeModeEnabled)
+                    {
+                        MessageReceivedAlternative?.Invoke(this, new SppAlternativeMessage(message));
+                    }
+                    else
+                    {
+                        MessageReceived?.Invoke(this, message);
+                    }
                 }
-                else
+                // Don't skip the messages after a failed one
+                catch (InvalidPacketException ex)
                 {
-                    MessageReceived?.Invoke(this, message);
+                    RaiseInvalidDataReceived(ex);
+                }
+                catch (Exception ex)
+                {
+                    Log.Error(ex, "Failed processing message {Id}", message.Id);
                 }
             }
         }
         catch (InvalidPacketException ex)
         {
-            if (AlternativeModeEnabled)
-            {
-                InvalidDataReceivedAlternative?.Invoke(this, ex);
-            }
-            else
-            {
-                InvalidDataReceived?.Invoke(this, ex);
-            }
+            RaiseInvalidDataReceived(ex);
         }
         catch (Exception ex)
         {
             Log.Error(ex, "Failed processing packet");
+        }
+    }
+
+    private void RaiseInvalidDataReceived(InvalidPacketException ex)
+    {
+        if (AlternativeModeEnabled)
+        {
+            InvalidDataReceivedAlternative?.Invoke(this, ex);
+        }
+        else
+        {
+            InvalidDataReceived?.Invoke(this, ex);
         }
     }
 }
