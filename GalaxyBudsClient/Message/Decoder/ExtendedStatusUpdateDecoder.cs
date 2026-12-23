@@ -696,9 +696,9 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                             CustomizeConversationBoost = HearingTestValue == 1; // [40], 0x82 byte 4
                         AutoAdjustSound = HearingTestValue is not (0 or 1);
 
-                        if (TargetModel is Models.BudsFe or Models.BudsCore or Models.Buds3Fe)
+                        if (TargetModel is Models.BudsFe or Models.BudsCore)
                         {
-                            // TODO: Buds Core & Buds3 FE not properly implemented; use BudsFe as it is probably the most similar
+                            // TODO: Buds Core is not properly implemented; use BudsFe as it is probably the most similar
                             
                             _ = reader.ReadByte(); // Unused amplifyAmbientSound value
                             SpatialAudioHeadTracking = reader.ReadBoolean();
@@ -708,7 +708,7 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                             IsRightCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 2) == 4;
                             IsCaseCharging = ByteArrayUtils.ValueOfBinaryDigit(chargingStatus, 0) == 1;
                         }
-                        else if (TargetModel is Models.Buds4 or Models.Buds4Pro)
+                        else if (TargetModel is Models.Buds3Fe or Models.Buds4 or Models.Buds4Pro)
                         {
                             // Buds4 generation tail (verified against the official
                             // Galaxy Buds app, kk/yn message parsers). An extra
