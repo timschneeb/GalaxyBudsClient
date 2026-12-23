@@ -199,15 +199,50 @@ public partial class SppMessage(
             throw new InvalidPacketException(InvalidPacketException.ErrorCodes.OutOfRange, ex.Message);
         }
     }
+
+    private static int GetDeclaredPacketSize(List<byte> data, bool legacyHeader)
+    {
+        var size = legacyHeader ? data[2] : (data[1] | data[2] << 8) & 0x3FF;
+        return SomSize + TypeSize + BytesSize + Math.Max(size, MsgIdSize + CrcSize) + EomSize;
+    }
+
+    private static int FindNextSom(List<byte> data, byte som)
+    {
+        for (var i = 1; i < data.Count; i++)
+        {
+            if (data[i] == som)
+                return i;
+        }
+
+        return 0;
+    }
+
+    private static bool IsIncomplete(List<byte> data, byte som, bool legacyHeader)
+    {
+        if (data.Count == 0 || data[0] != som)
+            return false;
+        if (data.Count < SomSize + TypeSize + BytesSize)
+            return true;
+
+        return data.Count < GetDeclaredPacketSize(data, legacyHeader);
+    }
+
     public static IEnumerable<SppMessage> DecodeRawChunk(List<byte> incomingData, Models model, bool alternative)
     {
         var spec = DeviceSpecHelper.FindByModel(model) ?? throw new InvalidOperationException();
         var specSom = alternative ? (byte)MsgConstants.SmepSom : spec.StartOfMessage;
+        var legacyHeader = !alternative && spec.Supports(Features.SppLegacyMessageHeader);
         var messages = new List<SppMessage>();
         var failCount = 0;
         
         do
         {
+            // Wait for the rest of an incomplete packet. SOM bytes can occur in payloads,
+            // so scanning ahead for another SOM cannot safely distinguish a split packet
+            // from a stray SOM byte left behind by a broken one.
+            if (IsIncomplete(incomingData, specSom, legacyHeader))
+                break;
+
             int msgSize;
             var raw = incomingData.ToArray();
 
@@ -246,17 +281,26 @@ public partial class SppMessage(
                 }
                     
                 // Attempt to remove broken message, otherwise skip data block
-                var somIndex = 0;
-                for (var i = 1; i < incomingData.Count; i++)
+                if (incomingData.Count >= SomSize + TypeSize + BytesSize && incomingData[0] == specSom)
                 {
-                    if (incomingData[i] == specSom)
-                    {
-                        somIndex = i;
-                        break;
-                    }
-                }
+                    var declaredSize = GetDeclaredPacketSize(incomingData, legacyHeader);
 
-                msgSize = somIndex;
+                    // The packet is complete but invalid. Leave it in the buffer so the caller
+                    // sees the error and can reconnect.
+                    if (incomingData.Count == declaredSize)
+                        throw;
+
+                    // Skip the whole broken packet. Searching its payload for the next SOM
+                    // could match a payload byte equal to SOM and cut the next packet in half.
+                    if (incomingData.Count > declaredSize && incomingData[declaredSize] == specSom)
+                        msgSize = declaredSize;
+                    else
+                        msgSize = FindNextSom(incomingData, specSom);
+                }
+                else
+                {
+                    msgSize = FindNextSom(incomingData, specSom);
+                }
                     
                 if (failCount > 5)
                 {

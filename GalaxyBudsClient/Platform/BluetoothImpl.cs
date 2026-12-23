@@ -89,7 +89,10 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
     public DeviceManager Device { get; } = new();
     
     [Reactive(SetModifier = AccessModifier.Private)] private bool _alternativeModeEnabled;
+    /// Incomplete packets are dropped if the rest doesn't arrive within this time
+    private const int IncompletePacketTimeoutMs = 1000;
     private readonly List<byte> _incomingData = [];
+    private bool _discardIncomingData;
     private static readonly ConcurrentQueue<byte[]> IncomingQueue = new();
     private readonly CancellationTokenSource _loopCancelSource = new();
     private CancellationTokenSource _connectCancelSource = new();
@@ -124,6 +127,13 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
             
         _backend.Connecting += (_, _) =>
         {
+            // Don't mix leftovers of the previous connection with new data
+            lock (IncomingQueue)
+            {
+                IncomingQueue.Clear();
+                _discardIncomingData = true;
+            }
+
             if (AlternativeModeEnabled)
                 ConnectingAlternative?.Invoke(this, EventArgs.Empty);
             else
@@ -513,6 +523,8 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
     
     private void DataConsumerLoop()
     {
+        var lastReceivedAt = Environment.TickCount64;
+
         while (true)
         {
             try
@@ -528,7 +540,23 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
                 
             lock (IncomingQueue)
             {
-                if (IncomingQueue.IsEmpty) continue;
+                if (_discardIncomingData)
+                {
+                    _incomingData.Clear();
+                    _discardIncomingData = false;
+                }
+
+                if (IncomingQueue.IsEmpty)
+                {
+                    if (_incomingData.Count > 0 && Environment.TickCount64 - lastReceivedAt > IncompletePacketTimeoutMs)
+                    {
+                        Log.Warning("BluetoothImpl: Dropping {Count} bytes of an incomplete packet", _incomingData.Count);
+                        _incomingData.Clear();
+                    }
+                    continue;
+                }
+
+                lastReceivedAt = Environment.TickCount64;
                 while (IncomingQueue.TryDequeue(out var frame))
                 {
                     _incomingData.AddRange(frame);
