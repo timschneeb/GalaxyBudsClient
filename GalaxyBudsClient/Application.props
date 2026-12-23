@@ -10,7 +10,7 @@
 
     <PropertyGroup>
         <!-- Global dependency versions -->
-        <AvaloniaVersion>12.1.6</AvaloniaVersion>
+        <AvaloniaVersion>12.2.2</AvaloniaVersion>
         <!-- DataGrid releases lag behind core Avalonia; pin separately -->
         <AvaloniaDataGridVersion>12.1.2</AvaloniaDataGridVersion>
     </PropertyGroup>

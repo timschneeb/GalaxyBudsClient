@@ -14,7 +14,7 @@
     </PropertyGroup>
     
     <ItemGroup>
-        <PackageReference Include="Serilog" Version="4.4.0" />
+        <PackageReference Include="Serilog" Version="4.4.2" />
         <PackageReference Include="Avalonia" Version="$(AvaloniaVersion)" />  
     </ItemGroup>
     
