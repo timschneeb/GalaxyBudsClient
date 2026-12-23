@@ -13,9 +13,9 @@ public class TouchAndHoldNoiseControls : BaseMessageEncoder
     
     public override SppMessage Encode()
     {
-        if (DeviceSpec.Device >= Models.Buds4)
+        if (DeviceSpec.Device >= Models.Buds3)
         {
-            // Buds4 uses one bitmask byte per side:
+            // Buds3 and newer use one bitmask byte per side:
             // Ambient=1, Adaptive=2, Off=4, ANC=8 (see NoiseControlCycleModes)
             return new SppMessage(MsgIds.SET_TOUCH_AND_HOLD_NOISE_CONTROLS, MsgTypes.Request,
                 [(byte)CycleMode, (byte)CycleModeRight]);
@@ -32,18 +32,6 @@ public class TouchAndHoldNoiseControls : BaseMessageEncoder
 
     private byte[] GetValues(NoiseControlCycleModes mode)
     {
-        if (DeviceSpec.Device >= Models.Buds3)
-        {
-            // Buds3 format: one byte per side, legacy values (no Adaptive bit)
-            return mode switch
-            {
-                NoiseControlCycleModes.AncOff => [8 + 4],
-                NoiseControlCycleModes.AmbOff => [0 + 4],
-                NoiseControlCycleModes.AncAmb => [8 + 0],
-                _ => [0, 0]
-            };
-        }
-
         return mode switch
         {
             NoiseControlCycleModes.AncOff => [1, 0, 1],
