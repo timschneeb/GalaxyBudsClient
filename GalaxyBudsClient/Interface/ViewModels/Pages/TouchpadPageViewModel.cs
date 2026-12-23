@@ -139,7 +139,8 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
                         HoldTapOn = IsHoldGestureEnabled,
                         DoubleTapCallOn = IsDoubleTapGestureForCallsEnabled,
                         HoldTapCallOn = IsHoldGestureForCallsEnabled,
-                        SwipeOn = IsSwipeGestureEnabled
+                        SwipeOn = IsSwipeGestureEnabled,
+                        QuickLaunch = DeviceMessageCache.Instance.ExtendedStatusUpdate?.QuickLaunchAdvanced ?? 0
                     });
                 }
                 else
