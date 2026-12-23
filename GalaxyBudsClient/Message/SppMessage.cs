@@ -227,12 +227,15 @@ public partial class SppMessage(
         return data.Count < GetDeclaredPacketSize(data, legacyHeader);
     }
 
+    /// <summary>
+    /// Returns each packet as soon as it is decoded, so packets in front of broken data are not lost
+    /// when this throws an <see cref="InvalidPacketException"/>.
+    /// </summary>
     public static IEnumerable<SppMessage> DecodeRawChunk(List<byte> incomingData, Models model, bool alternative)
     {
         var spec = DeviceSpecHelper.FindByModel(model) ?? throw new InvalidOperationException();
         var specSom = alternative ? (byte)MsgConstants.SmepSom : spec.StartOfMessage;
         var legacyHeader = !alternative && spec.Supports(Features.SppLegacyMessageHeader);
-        var messages = new List<SppMessage>();
         var failCount = 0;
         
         do
@@ -244,6 +247,7 @@ public partial class SppMessage(
                 break;
 
             int msgSize;
+            SppMessage? decoded = null;
             var raw = incomingData.ToArray();
 
             try
@@ -263,7 +267,7 @@ public partial class SppMessage(
                     hook.OnMessageAvailable(ref msg);
                 }
 
-                messages.Add(msg);
+                decoded = msg;
             }
             catch (InvalidPacketException e)
             {
@@ -311,23 +315,13 @@ public partial class SppMessage(
                 failCount++;
             }
 
-            if (msgSize >= incomingData.Count)
-            {
-                incomingData.Clear();
-                break;
-            }
+            // Remove the packet before returning it, otherwise it could be decoded twice
+            incomingData.RemoveRange(0, Math.Min(msgSize, incomingData.Count));
 
-            incomingData.RemoveRange(0, msgSize);
+            if (decoded != null)
+                yield return decoded;
 
-            if (ByteArrayUtils.IsBufferZeroedOut(incomingData))
-            {
-                /* No more data remaining */
-                break;
-            }
-
-        } while (incomingData.Count > 0);
-
-        return messages;
+        } while (!ByteArrayUtils.IsBufferZeroedOut(incomingData));
     }
 
     public override string ToString()

@@ -53,7 +53,7 @@ public class SplitPacketTests
         var broken = Packet(Models.Buds4Pro, false, 1, 2, 3);
         broken[5] = 0x55;
 
-        var decode = () => SppMessage.DecodeRawChunk([..broken], Models.Buds4Pro, false);
+        var decode = () => SppMessage.DecodeRawChunk([..broken], Models.Buds4Pro, false).ToList();
         decode.Should().Throw<InvalidPacketException>();
     }
 
@@ -97,5 +97,24 @@ public class SplitPacketTests
         SppMessage.DecodeRawChunk(buffer, Models.Buds4Pro, false)
             .Should().ContainSingle().Which.Payload.Should().Equal(4, 5, 6);
         buffer.Should().BeEmpty();
+    }
+
+    [Test]
+    public void DecodeRawChunk_ReturnsPacketsInFrontOfBrokenOne()
+    {
+        var broken = Packet(Models.Buds4Pro, false, 7, 8, 9);
+        broken[5] = 0x55;
+        List<byte> buffer = [..Packet(Models.Buds4Pro, false, 1, 2, 3), ..Packet(Models.Buds4Pro, false, 4, 5, 6), ..broken];
+
+        var received = new List<byte[]>();
+        var decode = () =>
+        {
+            foreach (var message in SppMessage.DecodeRawChunk(buffer, Models.Buds4Pro, false))
+                received.Add(message.Payload);
+        };
+
+        decode.Should().Throw<InvalidPacketException>();
+        received.Should().BeEquivalentTo(new byte[][] { [1, 2, 3], [4, 5, 6] }, o => o.WithStrictOrdering());
+        buffer.Should().Equal(broken);
     }
 }
