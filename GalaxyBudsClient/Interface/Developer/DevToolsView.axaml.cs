@@ -260,7 +260,6 @@ public partial class DevToolsView : UserControl
                 var alternative = ViewModel.UseAlternativeProtocol;
                 foreach (var m in SppMessage.DecodeRawChunk([..content], result.Model, alternative))
                     ViewModel.MsgTableDataSource.Add(CreateMessageRow(m, alternative));
-                ViewModel.MsgTableDataView.Refresh();
             }
             catch (InvalidPacketException ex)
             {
@@ -270,6 +269,7 @@ public partial class DevToolsView : UserControl
                     Description = $"Error code: {ex.ErrorCode}\n\n{ex.Message}"
                 }.ShowAsync(this);
             }
+            ViewModel.MsgTableDataView.Refresh();
         }
     }
 
