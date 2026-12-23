@@ -203,7 +203,7 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         if (IsConnected)
         {
             _ = DisconnectAsync()
-                .ContinueWith(_ => Task.Delay(500))
+                .ContinueWith(_ => Task.Delay(500)).Unwrap()
                 .ContinueWith(_ => ConnectAsync());
         }
     }
