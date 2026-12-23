@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>39%</td><td>384 missing string(s)</td></tr>
+<tr><td>39%</td><td>385 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -375,6 +375,7 @@ Press 'Continue' to start the update.</td></tr>
 <tr><td><code>fw_fail_no_magic</code></td><td>This is not a valid firmware binary. Invalid magic value found in file header.</td></tr>
 <tr><td><code>fw_fail_size_null</code></td><td>This firmware binary has its size set to zero and cannot be used for flashing. Please choose another one.</td></tr>
 <tr><td><code>fw_fail_no_segments</code></td><td>This firmware binary does not contain any binary segments and is empty. Please choose another one.</td></tr>
+<tr><td><code>fw_fail_corrupted</code></td><td>This firmware file is incomplete or damaged. Please download it again.</td></tr>
 <tr><td><code>fw_fail_unknown</code></td><td>Unexpected error while decoding the firmware binary. This firmware archive might be corrupted.
 
 Details:</td></tr>

@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>88%</td><td>70 missing string(s)</td></tr>
+<tr><td>88%</td><td>71 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -50,6 +50,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 <tr><td><code>adv_voice_commands_desc</code></td><td>Control playback, volume and calls by voice. Your earbuds listen for commands in {0}.</td></tr>
 <tr><td><code>adv_adjust_sound_sync</code></td><td>Game mode</td></tr>
 <tr><td><code>adv_adjust_sound_sync_desc</code></td><td>Minimize audio latency (only works when using SSC bluetooth codec)</td></tr>
+<tr><td><code>fw_fail_corrupted</code></td><td>This firmware file is incomplete or damaged. Please download it again.</td></tr>
 <tr><td><code>page_spatial_audio</code></td><td>360 Audio</td></tr>
 <tr><td><code>spatial_audio_desc</code></td><td>Dynamic head tracking and 360 spatial sound</td></tr>
 <tr><td><code>spatial_enable</code></td><td>Enable Head Tracking</td></tr>

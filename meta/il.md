@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>53%</td><td>294 missing string(s)</td></tr>
+<tr><td>53%</td><td>295 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -291,6 +291,7 @@ You can choose one of these solutions to fix this issue:
 <tr><td><code>fw_select_verify_model_mismatch_fail</code></td><td>Device model mismatch detected! The firmware transfer has been cancelled.
 
 You are attempting to flash a firmware for the {0} onto your {1}. This can permanently brick your earbuds.</td></tr>
+<tr><td><code>fw_fail_corrupted</code></td><td>This firmware file is incomplete or damaged. Please download it again.</td></tr>
 <tr><td><code>window_open</code></td><td>Open</td></tr>
 <tr><td><code>manualpair_title</code></td><td>Manual device selection</td></tr>
 <tr><td><code>manualpair_title_dialog</code></td><td>Choose your Galaxy Buds device</td></tr>

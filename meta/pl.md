@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>88%</td><td>74 missing string(s)</td></tr>
+<tr><td>88%</td><td>75 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -54,6 +54,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 <tr><td><code>fw_upload_progress_stats_mtu</code></td><td>Maximum transfer unit: {0} bytes</td></tr>
 <tr><td><code>fw_upload_progress_stats_offset</code></td><td>Processing data from offset 0x{0:X6} to 0x{1:X6}</td></tr>
 <tr><td><code>fw_upload_progress_stats_segment</code></td><td>Uploading segment #{0} ({1} bytes, checksum 0x{2:X6})</td></tr>
+<tr><td><code>fw_fail_corrupted</code></td><td>This firmware file is incomplete or damaged. Please download it again.</td></tr>
 <tr><td><code>page_spatial_audio</code></td><td>360 Audio</td></tr>
 <tr><td><code>spatial_audio_desc</code></td><td>Dynamic head tracking and 360 spatial sound</td></tr>
 <tr><td><code>spatial_enable</code></td><td>Enable Head Tracking</td></tr>
