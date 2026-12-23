@@ -294,6 +294,17 @@ public partial class FirmwarePageViewModel : SubPageViewModelBase
             return;
         }
 
+        if (DeviceMessageCache.Instance.BasicStatusUpdate is { } status &&
+            (status.BatteryL < 15 || status.BatteryR < 15))
+        {
+            await new MessageBox
+            {
+                Title = Strings.FwUploadProgressError,
+                Description = Strings.FwFailLowbattery
+            }.ShowAsync();
+            return;
+        }
+
         var dialog = new FirmwareUpdateDialog();
         await dialog.BeginTransfer(binary);
         await dialog.ShowAsync(true);
