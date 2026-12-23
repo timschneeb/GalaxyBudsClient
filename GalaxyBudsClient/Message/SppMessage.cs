@@ -199,6 +199,18 @@ public partial class SppMessage(
             throw new InvalidPacketException(InvalidPacketException.ErrorCodes.OutOfRange, ex.Message);
         }
     }
+
+    private static bool IsIncomplete(List<byte> data, byte som, bool legacyHeader)
+    {
+        if (data.Count == 0 || data[0] != som)
+            return false;
+        if (data.Count < SomSize + TypeSize + BytesSize)
+            return true;
+
+        var size = legacyHeader ? data[2] : (data[1] | data[2] << 8) & 0x3FF;
+        return data.Count < SomSize + TypeSize + BytesSize + Math.Max(size, MsgIdSize + CrcSize) + EomSize;
+    }
+
     public static IEnumerable<SppMessage> DecodeRawChunk(List<byte> incomingData, Models model, bool alternative)
     {
         var spec = DeviceSpecHelper.FindByModel(model) ?? throw new InvalidOperationException();
@@ -208,6 +220,12 @@ public partial class SppMessage(
         
         do
         {
+            // The rest of the packet has not arrived yet; keep it for the next read.
+            // After a broken packet, this may be a stray SOM byte: prefer a later one if there is any.
+            if (IsIncomplete(incomingData, specSom, !alternative && spec.Supports(Features.SppLegacyMessageHeader)) &&
+                (failCount == 0 || incomingData.IndexOf(specSom, 1) < 0))
+                break;
+
             int msgSize;
             var raw = incomingData.ToArray();
 
