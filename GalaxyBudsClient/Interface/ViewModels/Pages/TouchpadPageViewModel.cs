@@ -261,7 +261,7 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
             return true;
         }
 
-        // Below Buds4 the encoder only supports two-mode combinations
+        // Devices without adaptive noise control only offer two-mode combinations
         // (exactly two of Ambient/ANC/Off; no Adaptive bit).
         return (mode & AdaptiveFlag) == 0 &&
                System.Numerics.BitOperations.PopCount((uint)mode) == 2;

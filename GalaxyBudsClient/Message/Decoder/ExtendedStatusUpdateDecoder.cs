@@ -465,9 +465,8 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                 }
                 else // >= BudsPro
                 {
-                    if(DeviceSpec.Supports(Features.NoiseControlAdaptive))
+                    if (TargetModel >= Models.Buds3)
                     {
-                        // >= Buds3
                         NoiseControlTouchAmbient = ByteArrayUtils.ValueOfBinaryDigit(msg.Payload[21], 0) == 1;
                         NoiseControlTouchAdaptive = ByteArrayUtils.ValueOfBinaryDigit(msg.Payload[21], 1) == 2;
                         NoiseControlTouchOff = ByteArrayUtils.ValueOfBinaryDigit(msg.Payload[21], 2) == 4;
