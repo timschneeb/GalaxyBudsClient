@@ -2,8 +2,6 @@ using System;
 using System.Diagnostics.CodeAnalysis;
 using System.IO;
 using System.Runtime.InteropServices;
-using Microsoft.Win32;
-using Serilog;
 
 namespace GalaxyBudsClient.Platform;
 
@@ -45,33 +43,6 @@ public static class PlatformUtils
             if (IsOSX)
                 return Platforms.OSX;
             return IsAndroid ? Platforms.Android : Platforms.Other;
-        }
-    }
-        
-    public static bool IsWindowsContractsSdkSupported
-    {
-        get
-        {
-            if (!IsWindows)
-            {
-                return false;
-            }
-                
-            try
-            {
-#pragma warning disable CA1416
-                var release = Registry.GetValue(@"HKEY_LOCAL_MACHINE\SOFTWARE\Microsoft\Windows NT\CurrentVersion",
-                    "ReleaseId", "")?.ToString();
-                var major = Convert.ToInt32(release?[..2]);
-                var minor = Convert.ToInt32(release?[2..4]);
-                return major >= 18 && minor >= 03;
-#pragma warning restore CA1416
-            }
-            catch (Exception ex)
-            {
-                Log.Error("PlatformUtils: Cannot determine build version: {ExMessage}", ex.Message);
-                return false;
-            }
         }
     }
         

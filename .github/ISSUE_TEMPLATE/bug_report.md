@@ -22,7 +22,7 @@ A clear and concise description of what you expected to happen.
 If applicable, add screenshots to help explain your problem.
 
 **Desktop (please complete the following information):**  
- - OS: Windows 7/8/8.1/10 [Home / Pro] [32bit / 64bit] OS Build number, default system language 
+ - OS: Windows 10/11 [Home / Pro] [32bit / 64bit] OS Build number, default system language 
  <!--- To get your build number - press Win+R and run 'winver' command --->
  - Application version: 
 

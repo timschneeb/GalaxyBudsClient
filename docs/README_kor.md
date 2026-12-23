@@ -53,7 +53,7 @@
 * [Flatpak (모든 Linux 배포판)](#flatpak)
 * [AUR 패키지 (아치 리눅스)](#aur-package)
 
-Windows용 바이너리는 [릴리즈](https://github.com/timschneeb/GalaxyBudsClient/releases) 섹션에 있습니다. 설치하기 전에 릴리스 노트를 읽어주세요.
+Windows용 바이너리는 [릴리즈](https://github.com/timschneeb/GalaxyBudsClient/releases) 섹션에 있습니다. Windows 10 22H2 이상이 필요합니다. 설치하기 전에 릴리스 노트를 읽어주세요.
 
 여기에서 데스크톱 버전을 다운로드하세요:
 <p align="center">
