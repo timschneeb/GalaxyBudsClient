@@ -13,6 +13,7 @@ public class FirmwareSegment
     public long Size { get; }
     public byte[] RawData { private set; get; }
     public FirmwareBinary? NestedBinary { get; }
+    public bool IsIntact => RawData.Length == Size && Utils.Crc32.Compute(RawData) == (uint)Crc32;
 
     public FirmwareSegment(BinaryReader reader, bool fullAnalysis)
     {

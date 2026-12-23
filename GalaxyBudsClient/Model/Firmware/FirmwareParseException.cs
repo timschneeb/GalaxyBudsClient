@@ -10,6 +10,7 @@ public class FirmwareParseException(FirmwareParseException.ErrorCodes code, stri
         InvalidMagic,
         SizeZero,
         NoSegmentsFound,
+        Corrupted,
             
         Unknown
     }
