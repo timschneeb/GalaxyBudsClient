@@ -614,6 +614,7 @@
     <!--Firmware transfer errors-->
     <sys:String x:Key="fw_fail_connection">기기와의 연결이 끊어졌어요. 펌웨어 전송이 취소됐어요.</sys:String>
     <sys:String x:Key="fw_fail_session">새 세션을 열지 못했어요. 디바이스에서 받은 에러 코드: {0}</sys:String>
+    <sys:String x:Key="fw_fail_not_coupled">양쪽 이어버드가 서로 연결되어 있지 않아요. 둘 다 켜져 있고 가까이 있는지 확인한 후 다시 시도해 주세요.</sys:String>
     <sys:String x:Key="fw_fail_copy">펌웨어 바이너리 복사에 실패했어요. 다시 연결한 후에 재시도해 주세요. 디바이스에서 받은 에러 코드: {0}</sys:String>
     <sys:String x:Key="fw_fail_verify">펌웨어 바이너리를 검증/설치하는 도중 오류가 발생했어요. 다시 연결한 후에 재시도해 주세요. 디바이스에서 받은 에러 코드: {0}</sys:String>
     <sys:String x:Key="fw_fail_connection_precheck">디바이스가 현재 연결되어 있지 않아요. 블루투스 시스템 설정을 확인하고 다시 연결해 주세요.</sys:String>

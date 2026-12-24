@@ -118,7 +118,9 @@ public class FirmwareTransferManager
                 if (session.ResultCode != 0)
                 {
                     Error?.Invoke(this, new FirmwareTransferException(FirmwareTransferException.ErrorCodes.SessionFail, 
-                        string.Format(Strings.FwFailSession, session.ResultCode)));
+                        session.ResultCode == FirmwareConstants.SessionErrorNotCoupled
+                            ? Strings.FwFailNotCoupled
+                            : string.Format(Strings.FwFailSession, session.ResultCode)));
                 }
                 else
                 {
