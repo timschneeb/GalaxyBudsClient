@@ -74,8 +74,17 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                     Log.Debug("WindowsRT.BluetoothService: Device added: {DeviceInfoId}", deviceInfo.Id);
                     if (deviceInfo.Name != string.Empty)
                     {
-                        _deviceCache[deviceInfo.Id] =
-                            new BluetoothDeviceRt(deviceInfo, await GetKnownServicesAsync(deviceInfo.Id));
+                        try
+                        {
+                            _deviceCache[deviceInfo.Id] =
+                                new BluetoothDeviceRt(deviceInfo, await GetKnownServicesAsync(deviceInfo.Id));
+                        }
+                        catch (ArgumentException)
+                        {
+                            // Left over from another Bluetooth adapter. The same earbuds are listed again for
+                            // the current one, so don't offer an entry that can't be connected.
+                            Log.Warning("WindowsRT.BluetoothService: Ignoring {Id}, not usable with this adapter", deviceInfo.Id);
+                        }
                     }
                 };
                
@@ -148,6 +157,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
         }
         
         /// <returns>Null if the services are unknown, for example because Bluetooth is turned off</returns>
+        /// <exception cref="ArgumentException">The device belongs to another Bluetooth adapter</exception>
         private static async Task<Guid[]?> GetKnownServicesAsync(string deviceId)
         {
             try
@@ -162,7 +172,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                 var services = await device.GetRfcommServicesAsync(BluetoothCacheMode.Cached);
                 return services?.Services?.Select(x => x.ServiceId.Uuid).ToArray();
             }
-            catch (Exception ex)
+            catch (Exception ex) when (ex is not ArgumentException)
             {
                 Log.Error(ex, "WindowsRT.BluetoothService: Failed to query services of {Id}", deviceId);
                 return null;
@@ -187,8 +197,10 @@ namespace GalaxyBudsClient.Platform.WindowsRT
 
             try
             {
+                // Prefer the entry of the adapter that is connected to the device
                 var matches = _deviceCache.Values.Where(x =>
-                    string.Equals(x.Address, macAddress, StringComparison.CurrentCultureIgnoreCase)).ToList();
+                    string.Equals(x.Address, macAddress, StringComparison.CurrentCultureIgnoreCase))
+                    .OrderByDescending(x => x.IsConnected).ToList();
                 if (matches.Count <= 0)
                 {
                     Log.Error("WindowsRT.BluetoothService: Registered device not available. Expected MAC: {MacAddress}", macAddress);
