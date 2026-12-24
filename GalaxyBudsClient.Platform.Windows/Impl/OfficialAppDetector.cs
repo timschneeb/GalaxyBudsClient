@@ -17,10 +17,6 @@ public class OfficialAppDetector : IOfficialAppDetector
 {
     public async Task<bool> IsInstalledAsync()
     {
-        // Only search for the Buds app on Windows 10 and above
-        if (Environment.OSVersion.Version.Major < 10) 
-            return false;
-        
         try
         {
             var process = Process.Start(

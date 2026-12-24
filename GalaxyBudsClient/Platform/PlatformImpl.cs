@@ -65,8 +65,7 @@ public static class PlatformImpl
     public static void SwitchWindowsBackend()
     {
 #if Windows
-        if (PlatformUtils.IsWindows && Settings.Data.UseBluetoothWinRt
-                                    && PlatformUtils.IsWindowsContractsSdkSupported)
+        if (PlatformUtils.IsWindows && Settings.Data.UseBluetoothWinRt)
         {
             Creator = new WindowsRtPlatformImplCreator();
         }

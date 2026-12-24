@@ -3,7 +3,7 @@
 
     <PropertyGroup>
         <TargetFramework>net11.0-windows10.0.26100</TargetFramework>
-        <SupportedOSPlatformVersion>10.0.19041.0</SupportedOSPlatformVersion>
+        <SupportedOSPlatformVersion>10.0.19045.0</SupportedOSPlatformVersion>
         <Nullable>enable</Nullable>
         <Configurations>Debug;Release</Configurations>
         <Platforms>AnyCPU</Platforms>

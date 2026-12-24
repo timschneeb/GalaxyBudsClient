@@ -18,7 +18,7 @@ namespace GalaxyBudsClient.Interface.ViewModels.Dialogs;
 public partial class DeviceSelectionDialogViewModel : ViewModelBase
 {
     public ObservableCollection<BluetoothDevice> Devices { init; get; } = [];
-    public bool CanUseAlternativeBackend => PlatformUtils.IsWindowsContractsSdkSupported;
+    public bool CanUseAlternativeBackend => PlatformUtils.IsWindows;
 
     [Reactive] private BluetoothDevice? _selectedDevice;
     [Reactive] private Models _selectedModel;
