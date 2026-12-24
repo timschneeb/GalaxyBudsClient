@@ -397,12 +397,15 @@ namespace GalaxyBudsClient.Platform.WindowsRT
 
         private async void BluetoothServiceLoop()
         {
+            // A new connection replaces the token source; keep the one of this loop
+            var cancelToken = _loopCancellation.Token;
+
             while (true)
             {
                 try
                 {
-                    _loopCancellation.Token.ThrowIfCancellationRequested();
-                    Task.Delay(100).Wait(_loopCancellation.Token);
+                    cancelToken.ThrowIfCancellationRequested();
+                    Task.Delay(100).Wait(cancelToken);
                 }
                 catch (OperationCanceledException)
                 {
@@ -444,14 +447,25 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                     var b = incoming.Read(buffer, 0, buffer.Length);
                     if (b == 0)
                     {
+                        // Closed by us
+                        if (cancelToken.IsCancellationRequested)
+                            return;
+
                         // EOS
                         Log.Warning("WindowsRT.BluetoothService: End of stream. Connection closed by remote host");
-                        break;
+                        await DisconnectAsync();
+                        Disconnected?.Invoke(this, "Connection closed by the earbuds");
+                        return;
                     }
 
                     buffer = buffer.ShrinkTo(b);
 
                     NewDataAvailable?.Invoke(this, buffer);
+                }
+                catch (Exception) when (cancelToken.IsCancellationRequested)
+                {
+                    // Closed by us. Leave the next connection alone if there already is one
+                    return;
                 }
                 catch (Exception ex)
                 {
