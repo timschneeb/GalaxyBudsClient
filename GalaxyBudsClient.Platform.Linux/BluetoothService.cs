@@ -18,6 +18,7 @@ namespace GalaxyBudsClient.Platform.Linux
     public class BluetoothService : IBluetoothService
     {
         private static readonly TimeSpan Timeout = TimeSpan.FromSeconds(15);
+        private static readonly TimeSpan InProgressTimeout = TimeSpan.FromSeconds(30);
         private static readonly ConcurrentQueue<byte[]> TransmitterQueue = new();
         
         private CancellationTokenSource _cancelSource = new();
@@ -160,6 +161,7 @@ namespace GalaxyBudsClient.Platform.Linux
 
             _currentMac = macAddress;
             _currentUuid = uuid;
+            var busyDeadline = DateTime.UtcNow + InProgressTimeout;
             
             var conn = new Connection(Address.System);
             await conn.ConnectAsync();
@@ -176,7 +178,7 @@ namespace GalaxyBudsClient.Platform.Linux
                 Log.Debug("Linux.BluetoothService: Connecting... (attempt {Attempt}/5)", attempt);
                 try
                 {
-                    if (await AttemptBasicConnectionAsync(cancelToken))
+                    if (await AttemptBasicConnectionAsync(busyDeadline, cancelToken))
                     {
                         break;
                     }
@@ -284,6 +286,8 @@ namespace GalaxyBudsClient.Platform.Linux
                         case BlueZException.ErrorCodes.InProgress:
                             Log.Debug("Linux.BluetoothService: Already connecting");
                             await Task.Delay(500, cancelToken);
+                            if (DateTime.UtcNow < busyDeadline)
+                                attempt--;
                             break;
                         case BlueZException.ErrorCodes.AlreadyConnected:
                             Log.Debug("Linux.BluetoothService: Success. Already connected");
@@ -330,14 +334,32 @@ namespace GalaxyBudsClient.Platform.Linux
             }
         }
 
-        private async Task<bool> AttemptBasicConnectionAsync(CancellationToken cancelToken)
+        /// <summary>
+        /// BlueZ refuses to connect while the earbuds or the desktop are already connecting.
+        /// Wait for that to finish instead of treating it as a failed attempt.
+        /// </summary>
+        private async Task ConnectDeviceAsync(DateTime busyDeadline, CancellationToken cancelToken)
         {
-            if (await _device.GetConnectedAsync())
-                return true;
+            while (!await _device.GetConnectedAsync())
+            {
+                try
+                {
+                    await _device!.ConnectAsync();
+                    return;
+                }
+                catch (DBusException ex) when (ex.ErrorName == "org.bluez.Error.InProgress" && DateTime.UtcNow < busyDeadline)
+                {
+                    Log.Debug("Linux.BluetoothService: Already connecting. Waiting...");
+                    await Task.Delay(500, cancelToken);
+                }
+            }
+        }
 
+        private async Task<bool> AttemptBasicConnectionAsync(DateTime busyDeadline, CancellationToken cancelToken)
+        {
             try
             {
-                await _device?.ConnectAsync()!;
+                await ConnectDeviceAsync(busyDeadline, cancelToken);
             }
             catch (DBusException e)
             {
