@@ -111,6 +111,14 @@ public partial class RenamePageViewModel : SubPageViewModelBase
         _ = SppAlternativeMessage.WritePropertyAsync(prop.Encode().Concat(prop2.Encode()).ToArray());
     }
 
+    /// <remarks>
+    /// The first byte is the acknowledged message. The earbuds also send acknowledgements for other changes
+    /// on this channel, such as a new noise control mode.
+    /// </remarks>
+    internal static bool IsRenameConfirmation(SppAlternativeMessage msg) =>
+        msg.Id == MsgIds.UNIVERSAL_MSG_ID_ACKNOWLEDGEMENT &&
+        msg.Payload is [(byte)MsgIds.PERSONALIZED_NAME_WRITE, ..];
+
     private void MsgReceivedAlt(object? sender, SppAlternativeMessage e)
     {
         if (e.Id == MsgIds.READ_PROPERTY)
@@ -144,7 +152,7 @@ public partial class RenamePageViewModel : SubPageViewModelBase
                 }
             }
         }
-        else if (e.Id == MsgIds.UNIVERSAL_MSG_ID_ACKNOWLEDGEMENT)
+        else if (IsRenameConfirmation(e))
         {
             Dispatcher.UIThread.Post(() => _ = new MessageBox {
                 Title = Strings.RenameOkTitle,
