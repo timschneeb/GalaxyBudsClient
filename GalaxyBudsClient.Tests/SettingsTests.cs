@@ -124,4 +124,66 @@ public class SettingsTests
 
         json.Should().Contain("\"theme\": \"Dark\"");
     }
+
+    [Test]
+    public void WriteFile_ReplacesContent()
+    {
+        var directory = Directory.CreateTempSubdirectory("gbc-settings-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "settings.json");
+            Settings.WriteFile(path, "a longer first version"u8.ToArray());
+            Settings.WriteFile(path, "second"u8.ToArray());
+
+            File.ReadAllText(path).Should().Be("second");
+            directory.GetFiles().Should().ContainSingle();
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [Test]
+    public void WriteFile_WorksWhileAnotherProgramReadsTheFile()
+    {
+        var directory = Directory.CreateTempSubdirectory("gbc-settings-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "settings.json");
+            Settings.WriteFile(path, "a longer first version"u8.ToArray());
+            using (File.Open(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite))
+            {
+                Settings.WriteFile(path, "second"u8.ToArray());
+            }
+
+            File.ReadAllText(path).Should().Be("second");
+            directory.GetFiles().Should().ContainSingle();
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
+
+    [Test]
+    public void WriteFile_KeepsPreviousContentOnFailure()
+    {
+        var directory = Directory.CreateTempSubdirectory("gbc-settings-");
+        try
+        {
+            var path = Path.Combine(directory.FullName, "settings.json");
+            Settings.WriteFile(path, "first"u8.ToArray());
+            Directory.CreateDirectory(path + ".tmp");
+
+            var act = () => Settings.WriteFile(path, "second"u8.ToArray());
+
+            act.Should().Throw<Exception>();
+            File.ReadAllText(path).Should().Be("first");
+        }
+        finally
+        {
+            directory.Delete(true);
+        }
+    }
 }

@@ -20,6 +20,7 @@ public static class Settings
     public static SettingsData Data {  get; }
     private static SettingsSerializerContext Context { get; } = new();
     private static string Path => PlatformUtils.CombineDataPath("settings.json");
+    private static readonly object SaveLock = new();
 
     public static event PropertyChangedEventHandler? MainSettingsPropertyChanged;
     public static event PropertyChangedEventHandler? DevicePropertyChanged;
@@ -93,14 +94,21 @@ public static class Settings
     {
         try
         {
-            File.WriteAllText(Path, JsonSerializer.Serialize(Data, Data.GetType(), Context));
+            lock (SaveLock)
+            {
+                WriteFile(Path, JsonSerializer.SerializeToUtf8Bytes(Data, Data.GetType(), Context));
+            }
         }
         catch (Exception e)
         {
-            if ((!PlatformUtils.IsDesktop || MainWindow.Instance.IsVisible) && e is UnauthorizedAccessException or SecurityException)
+            if (e is UnauthorizedAccessException or SecurityException)
             {
+                // May be called from any thread, but the window can only be accessed by the UI thread
                 Dispatcher.UIThread.Post(() =>
                 {
+                    if (PlatformUtils.IsDesktop && !MainWindow.Instance.IsVisible)
+                        return;
+
                     _ = new MessageBox
                     {
                         Title = Strings.Error,
@@ -113,6 +121,30 @@ public static class Settings
         }
     }
     
+    /// <summary>
+    /// Replaces the file in one step, so that it can't end up incomplete if the app is terminated while writing
+    /// </summary>
+    internal static void WriteFile(string path, byte[] content)
+    {
+        var tempPath = path + ".tmp";
+        using (var stream = File.Create(tempPath))
+        {
+            stream.Write(content);
+            stream.Flush(true);
+        }
+
+        try
+        {
+            File.Move(tempPath, path, true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            // Windows doesn't replace files opened by another program, but may still allow writing to them
+            File.WriteAllBytes(path, content);
+            File.Delete(tempPath);
+        }
+    }
+
     private static SettingsData Load()
     {
         try
@@ -124,7 +156,22 @@ public static class Settings
         catch (Exception e)
         {
             Log.Error(e, "Failed to load settings");
+            BackupUnreadableFile();
             return new SettingsData();
+        }
+    }
+
+    // The next save would overwrite it
+    private static void BackupUnreadableFile()
+    {
+        try
+        {
+            if (File.Exists(Path))
+                File.Copy(Path, Path + ".bak", true);
+        }
+        catch (Exception e)
+        {
+            Log.Error(e, "Failed to back up settings");
         }
     }
 }
