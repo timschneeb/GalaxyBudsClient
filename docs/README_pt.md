@@ -35,7 +35,7 @@
 </p>
 
 <p align="center">
-    <a href="#"><img alt="Screenshot" src="https://github.com/ThePBone/GalaxyBudsClient/blob/master/screenshots/screencap.gif"></a>
+    <a href="#"><img alt="Screenshot" src="https://github.com/timschneeb/GalaxyBudsClient/raw/master/screenshots/app_dark.png"></a>
 </p>
 
 ## Funções Principais
