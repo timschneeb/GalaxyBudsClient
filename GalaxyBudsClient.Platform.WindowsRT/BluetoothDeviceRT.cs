@@ -26,7 +26,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
             }
             
             DeviceInfo.Update(update);
-            _services = services;
+            _services = services ?? _services;
         }
     }
 }
