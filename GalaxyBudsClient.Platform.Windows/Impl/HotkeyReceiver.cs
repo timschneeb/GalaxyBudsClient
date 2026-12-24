@@ -33,19 +33,32 @@ public class HotkeyReceiver : IHotkeyReceiver, IDisposable
     
     private readonly IList<IHotkey> _hotkeys = new List<IHotkey>();
     
-    private readonly WndProcClient _wndProc = new WndProcClient();
-        
-    public HotkeyReceiver()
+    // Hotkeys can only be registered by the thread that created the window, and that thread must
+    // process window messages. This object may be created on any thread, so wait with creating the
+    // window until it is needed and only use it on the UI thread.
+    private WndProcClient? _wndProc;
+
+    private WndProcClient WndProc
     {
-        _wndProc.MessageReceived += WndProcClient_MessageReceived;
-        Log.Debug("Windows.HotkeyReceiver: WndProc probes attached");
+        get
+        {
+            if (_wndProc == null)
+            {
+                _wndProc = new WndProcClient();
+                _wndProc.MessageReceived += WndProcClient_MessageReceived;
+                Log.Debug("Windows.HotkeyReceiver: WndProc probes attached");
+            }
+
+            return _wndProc;
+        }
     }
         
     public void Dispose()
     {
         Dispatcher.UIThread.Post(() =>
         {
-            _wndProc.MessageReceived -= WndProcClient_MessageReceived;
+            if (_wndProc != null)
+                _wndProc.MessageReceived -= WndProcClient_MessageReceived;
             _ = UnregisterAllAsync();
         });
     }
@@ -82,7 +95,7 @@ public class HotkeyReceiver : IHotkeyReceiver, IDisposable
 
         _hotkeys.Add(hotkey);
             
-        var result = RegisterHotKey(modFlags, keyFlags);
+        var result = Dispatcher.UIThread.Invoke(() => RegisterHotKey(modFlags, keyFlags));
         if (result != 0)
         {
             throw new HotkeyRegisterExceptionWin32(result, hotkey);
@@ -93,10 +106,13 @@ public class HotkeyReceiver : IHotkeyReceiver, IDisposable
 
     public async Task UnregisterAllAsync()
     {
-        for (var i = _currentId; i > 0; i--)
+        Dispatcher.UIThread.Invoke(() =>
         {
-            UnregisterHotKey(_wndProc.WindowHandle, i);
-        }
+            for (var i = _currentId; i > 0; i--)
+            {
+                UnregisterHotKey(WndProc.WindowHandle, i);
+            }
+        });
             
         _hotkeys.Clear();
             
@@ -152,7 +168,7 @@ public class HotkeyReceiver : IHotkeyReceiver, IDisposable
     {
         _currentId += 1;
 
-        if (!RegisterHotKey(_wndProc.WindowHandle, _currentId, (uint) modifier, (uint) key))
+        if (!RegisterHotKey(WndProc.WindowHandle, _currentId, (uint) modifier, (uint) key))
         {
             var code = Marshal.GetLastWin32Error();
             Log.Error("Windows.HotkeyReceiver.Register: Unable to register hotkey (Error code: {Code}) (Modifiers: {Modifier}; Key: {Key})", code, modifier, key);
