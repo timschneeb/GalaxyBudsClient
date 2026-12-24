@@ -2,6 +2,9 @@ namespace GalaxyBudsClient.Model.Firmware;
 
 public static class FirmwareConstants
 {
+    /// The left and right earbud are not connected to each other
+    public const byte SessionErrorNotCoupled = 0x90;
+
     public enum SessionResultCodes
     {   
         Closed = 0,  

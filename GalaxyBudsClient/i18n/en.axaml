@@ -730,6 +730,7 @@ Details:</sys:String>
     <!--Firmware transfer errors-->
     <sys:String x:Key="fw_fail_connection">Lost connection to the device. The firmware transfer has been cancelled.</sys:String>
     <sys:String x:Key="fw_fail_session">Failed to open a new session. The device returned an error code ({0})</sys:String>
+    <sys:String x:Key="fw_fail_not_coupled">The left and right earbuds are not connected to each other. Make sure both are turned on and nearby, then try again.</sys:String>
     <sys:String x:Key="fw_fail_copy">Failed to copy firmware binary. Please reconnect and try again. Error code returned by device: {0}</sys:String>
     <sys:String x:Key="fw_fail_verify">Failed to verify/install firmware binary. Please reconnect and try again. Error code returned by device: {0}</sys:String>
     <sys:String x:Key="fw_fail_connection_precheck">The device is currently not connected. Please check your Bluetooth system settings and reconnect.</sys:String>
