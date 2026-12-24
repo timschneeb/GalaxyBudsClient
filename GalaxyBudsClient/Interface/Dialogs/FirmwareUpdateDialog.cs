@@ -8,7 +8,6 @@ using FluentAvalonia.UI.Controls;
 using GalaxyBudsClient.Generated.I18N;
 using GalaxyBudsClient.Message;
 using GalaxyBudsClient.Model.Firmware;
-using GalaxyBudsClient.Platform;
 using Symbol = FluentIcons.Common.Symbol;
 using SymbolIconSource = FluentIcons.Avalonia.Fluent.SymbolIconSource;
 
@@ -61,7 +60,9 @@ public class FirmwareUpdateDialog : FATaskDialog
         FirmwareTransferManager.Instance.MtuChanged -= OnMtuChanged;
         FirmwareTransferManager.Instance.CurrentBlockChanged -= OnCurrentBlockChanged;
         
-        FirmwareTransferManager.Instance.Cancel();
+        // Only if closed by the user; after an error, the transfer has already been cancelled
+        if (FirmwareTransferManager.Instance.IsInProgress())
+            FirmwareTransferManager.Instance.Cancel();
         base.OnClosing(args);
     }
 
@@ -110,8 +111,6 @@ public class FirmwareUpdateDialog : FATaskDialog
                 Title = Strings.FwUploadProgressError,
                 Description = e.ErrorMessage
             }.ShowAsync();
-
-            _ = BluetoothImpl.Instance.DisconnectAsync();
         });
     }
 
@@ -124,8 +123,6 @@ public class FirmwareUpdateDialog : FATaskDialog
             Title = Strings.FwUploadProgressFinished,
             Description = Strings.FwUploadProgressFinishedDesc
         }.ShowAsync();
-
-        _ = BluetoothImpl.Instance.DisconnectAsync();
     }
 
     public async Task BeginTransfer(FirmwareBinary binary)
