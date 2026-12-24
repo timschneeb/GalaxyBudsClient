@@ -64,4 +64,5 @@ public enum Features
     AmbientVoiceBoost,
     AutomaticEarDetection,
     TouchHoldVolume,
+    BudsLighting,
 }

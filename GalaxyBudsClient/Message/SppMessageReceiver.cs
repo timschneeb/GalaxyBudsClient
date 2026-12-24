@@ -54,6 +54,7 @@ public class SppMessageReceiver
     public event EventHandler<StatusUpdateDecoder>? StatusUpdate;
     public event EventHandler<MuteUpdateDecoder>? FindMyGearMuteUpdate;
     public event EventHandler? FindMyGearStopped;
+    public event EventHandler<BudsLightingSyncDecoder>? BudsLightingUpdated;
     public event EventHandler<FitTestDecoder>? FitTestResult;
     public event EventHandler<DebugSkuDecoder>? DebugSkuUpdate;
     public event EventHandler<HiddenCmdDataDecoder>? HiddenCmdData;
@@ -178,6 +179,9 @@ public class SppMessageReceiver
                 break;
             case MuteUpdateDecoder p:
                 FindMyGearMuteUpdate?.Invoke(this, p);
+                break;
+            case BudsLightingSyncDecoder p:
+                BudsLightingUpdated?.Invoke(this, p);
                 break;
             case NoiseReductionModeUpdateDecoder p:
                 AncEnabledUpdateResponse?.Invoke(this, p.Enabled);

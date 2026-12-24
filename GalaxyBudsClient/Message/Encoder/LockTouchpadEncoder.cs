@@ -22,8 +22,28 @@ public class LockTouchpadEncoder : BaseMessageEncoder
     /// <summary>Buds4 only: echo the last value reported by the earbuds.</summary>
     public byte QuickLaunch { get; init; }
 
+    public BudsLightingStyle LightingStyle { get; init; } = BudsLightingStyle.Steady;
+
     public override SppMessage Encode()
     {
+        if (TargetModel == Models.Buds3Pro)
+        {
+            // R630 uses a ten-byte touch configuration; byte 8 is the lighting style.
+            return new SppMessage(MsgIds.LOCK_TOUCHPAD, MsgTypes.Request,
+            [
+                (byte)(LockAll ? 0 : 1),
+                (byte)(TapOn ? 1 : 0),
+                (byte)(DoubleTapOn ? 1 : 0),
+                (byte)(TripleTapOn ? 1 : 0),
+                (byte)(HoldTapOn ? 1 : 0),
+                (byte)(DoubleTapCallOn ? 1 : 0),
+                (byte)(HoldTapCallOn ? 1 : 0),
+                (byte)(SwipeOn ? 1 : 0),
+                (byte)LightingStyle,
+                (byte)0
+            ], TargetModel);
+        }
+
         if (TargetModel is Models.Buds4 or Models.Buds4Pro)
         {
             // R540 and R640 use the first eight bytes for gestures and store the

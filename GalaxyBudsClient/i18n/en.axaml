@@ -198,6 +198,24 @@ If the official Samsung Wearable app is active alongside this app, connection is
     <sys:String x:Key="devices_settings_link">Manage paired devices</sys:String>
     <sys:String x:Key="devices_settings_link_desc">Add, remove, or select a primary device</sys:String>
 
+    <!--Buds3 Pro blade lights-->
+    <sys:String x:Key="buds_lighting_header">Blade lights</sys:String>
+    <sys:String x:Key="buds_lighting_header_desc">Turn off the lights or change the lighting style</sys:String>
+    <sys:String x:Key="buds_lighting_status">Blade lights status</sys:String>
+    <sys:String x:Key="buds_lighting_state_on">On</sys:String>
+    <sys:String x:Key="buds_lighting_state_off">Off</sys:String>
+    <sys:String x:Key="buds_lighting_state_low_battery">Low battery warning</sys:String>
+    <sys:String x:Key="buds_lighting_state_unknown">Unknown (waiting for earbuds report)</sys:String>
+    <sys:String x:Key="buds_lighting_turn_on">Turn on blade lights</sys:String>
+    <sys:String x:Key="buds_lighting_turn_on_desc">Pinch and hold both stems while the earbuds are out of the case and not being worn. Both earbuds need at least 30% battery.</sys:String>
+    <sys:String x:Key="buds_lighting_off">Turn off blade lights</sys:String>
+    <sys:String x:Key="buds_lighting_off_desc">Send the lighting-off command to both earbuds</sys:String>
+    <sys:String x:Key="buds_lighting_style">Lighting style</sys:String>
+    <sys:String x:Key="buds_lighting_style_desc">Select the animation used while the blade lights are on</sys:String>
+    <sys:String x:Key="buds_lighting_style_steady">Steady</sys:String>
+    <sys:String x:Key="buds_lighting_style_blinking">Blinking</sys:String>
+    <sys:String x:Key="buds_lighting_style_fade">Fade in and out</sys:String>
+
     <!--Touchpad gestures-->
     <sys:String x:Key="touchpad_gesture_header">Enable touchpad gestures</sys:String>
     <sys:String x:Key="touchpad_gesture_single">Single tap</sys:String>

@@ -377,6 +377,17 @@ namespace GalaxyBudsClient.Model
             Adaptive = 3
         }
    
+        [CompiledEnum]
+        public enum BudsLightingStyle
+        {
+            [LocalizableDescription(Keys.BudsLightingStyleSteady)]
+            Steady = 1,
+            [LocalizableDescription(Keys.BudsLightingStyleBlinking)]
+            Blinking = 2,
+            [LocalizableDescription(Keys.BudsLightingStyleFade)]
+            Fade = 3
+        }
+
         /// <summary>
         /// Noise control modes that are cycled through by the touch-and-hold gesture.
         /// Values are bitmasks matching the Buds3+ protocol:

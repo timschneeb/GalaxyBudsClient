@@ -50,7 +50,10 @@ public partial class SppMessage(
              Id == MsgIds.EXTENDED_STATUS_UPDATED && Payload.Length < 57))
             return null;
 
-        var decoder = CreateNewDecoder(this);
+        // 0x8E is TAP_TEST_MODE_EVENT on older models and BUDS_LIGHTING_SYNC on Buds3 Pro.
+        var decoder = Id == MsgIds.BUDS_LIGHTING_SYNC && TargetModel == Models.Buds3Pro
+            ? new BudsLightingSyncDecoder(this)
+            : CreateNewDecoder(this);
         if (decoder == null) 
             return null;
                 

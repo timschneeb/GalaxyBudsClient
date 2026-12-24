@@ -27,6 +27,24 @@
             
             <controls:SettingsGroup>
                 <Interaction.Behaviors>
+                    <ext:RequiresFeatureBehavior Feature="BudsLighting" />
+                </Interaction.Behaviors>
+                <controls:SettingsSymbolItem
+                    Content="{ext:Translate {x:Static i18N:Keys.BudsLightingHeader}}"
+                    Description="{ext:Translate {x:Static i18N:Keys.BudsLightingHeaderDesc}}"
+                    Symbol="Lightbulb"
+                    ActionSymbol="ChevronRight"
+                    IsClickEnabled="True">
+                    <Interaction.Behaviors>
+                        <EventTriggerBehavior EventName="Click">
+                            <ext:NavigationToPageAction PageType="{x:Type pages:BudsLightingPageViewModel}" />
+                        </EventTriggerBehavior>
+                    </Interaction.Behaviors>
+                </controls:SettingsSymbolItem>
+            </controls:SettingsGroup>
+
+            <controls:SettingsGroup>
+                <Interaction.Behaviors>
                     <ext:RequiresFeatureBehavior Feature="TouchpadLock" />
                 </Interaction.Behaviors>
 

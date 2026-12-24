@@ -49,9 +49,25 @@ public class ExtendedStatusUpdateTests
         decoder.PeqMod.Should().Be(3);
         decoder.AdaptiveVolumeEnabled.Should().BeTrue();
         decoder.LightingControl.Should().Be(5);
+        decoder.LightingStyle.Should().BeNull();
         decoder.DoublePinchAndHoldAdvanced.Should().Be(6);
         decoder.SirenDetect.Should().BeTrue();
         decoder.AdaptSoundEnabled.Should().BeTrue();
         decoder.HotCommandVersion.Should().Be("1.2.3");
+    }
+
+    [Test, Description("Configured blade light style is reported in the extended status tail")]
+    public void Decode_ReadsLightingStyle()
+    {
+        var payload = new byte[65];
+        payload[0] = 2;
+        payload[10] = 1 << 6; // SwipeOn
+        payload[51] = (byte)BudsLightingStyle.Blinking;
+
+        var message = new SppMessage(MsgIds.EXTENDED_STATUS_UPDATED, MsgTypes.Request, payload, Models.Buds3Pro);
+        var decoder = new ExtendedStatusUpdateDecoder(message);
+
+        decoder.LightingStyle.Should().Be(BudsLightingStyle.Blinking);
+        decoder.SwipeOn.Should().BeTrue();
     }
 }
