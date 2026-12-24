@@ -18,7 +18,7 @@ using Serilog;
 
 namespace GalaxyBudsClient.Platform.Windows.Bluetooth
 {
-    public class BluetoothService : IBluetoothService
+    public class BluetoothService : IBluetoothService, IDisposable
     {
         private static readonly ConcurrentQueue<byte[]> TransmitterQueue = new ConcurrentQueue<byte[]>();
 
@@ -31,6 +31,7 @@ namespace GalaxyBudsClient.Platform.Windows.Bluetooth
         
         private string _currentMac = string.Empty;
         private string _currentUuid = string.Empty;
+        private volatile bool _disposed;
 
         public event EventHandler? RfcommConnected;
         public event EventHandler? Connecting;
@@ -90,6 +91,9 @@ namespace GalaxyBudsClient.Platform.Windows.Bluetooth
         
         private async void DeviceInRange(object? sender, BluetoothWin32RadioInRangeEventArgs? e)
         {
+            if (_disposed)
+                return;
+
             if(e?.Device == null)
             {
                 Log.Warning("Windows.BluetoothService: Discovered NULL device");
@@ -246,6 +250,11 @@ namespace GalaxyBudsClient.Platform.Windows.Bluetooth
             await Task.CompletedTask;
         }
         #endregion
+
+        public void Dispose()
+        {
+            _disposed = true;
+        }
 
         #region Transmission
         public async Task SendAsync(byte[] data)

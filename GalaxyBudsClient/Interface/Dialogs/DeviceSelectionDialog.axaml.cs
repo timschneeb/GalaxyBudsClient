@@ -64,10 +64,10 @@ public partial class DeviceSelectionDialog : UserControl
         }
     }
 
-    public void OnUseWinRtCheckedChanged(object? sender, RoutedEventArgs e)
+    public async void OnUseWinRtCheckedChanged(object? sender, RoutedEventArgs e)
     {
         PlatformImpl.SwitchWindowsBackend();
-        BluetoothImpl.Reallocate();
+        await BluetoothImpl.Instance.SwitchBackendAsync();
         ViewModel.DoRefreshCommand();
     }
 
