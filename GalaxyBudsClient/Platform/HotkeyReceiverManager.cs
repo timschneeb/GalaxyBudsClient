@@ -11,11 +11,6 @@ namespace GalaxyBudsClient.Platform;
 
 public class HotkeyReceiverManager
 {
-    public static void Reset()
-    {
-        _instance = null;
-    }
-
     private readonly IHotkeyReceiver _backend = PlatformImpl.HotkeyReceiver;
 
     public HotkeyReceiverManager()
