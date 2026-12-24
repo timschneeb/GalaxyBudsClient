@@ -203,26 +203,17 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                     Log.Debug("WindowsRT.BluetoothService: Selected \'{Name}\' ({Address}) from cache as target", matches[0].Name, matches[0].Address);
                 }
 
-                // Perform device access checks before trying to get the device.
-                // First, we check if consent has been explicitly denied by the user.
+                // Windows can report denied access even though connecting works.
+                // Try anyway and only use the status to explain a failed connection.
                 var accessStatus = DeviceAccessInformation.CreateFromId(matches[0].Id).CurrentStatus;
-                if (accessStatus == DeviceAccessStatus.DeniedByUser)
+                var accessError = accessStatus switch
                 {
-                    Log.Error($"WindowsRT.BluetoothService: Access to device explicitly denied by user");
-                    BluetoothErrorAsync?.Invoke(this,
-                        new BluetoothException(BluetoothException.ErrorCodes.ConnectFailed,
-                            "This app does not have access to connect to the remote device (please grant access in Settings > Privacy > Other Devices"));
-                    return;
-                }
-
-                if (accessStatus == DeviceAccessStatus.DeniedBySystem)
-                {
-                    Log.Error($"WindowsRT.BluetoothService: Access to device denied by system");
-                    BluetoothErrorAsync?.Invoke(this,
-                        new BluetoothException(BluetoothException.ErrorCodes.ConnectFailed,
-                            "Access denied by system. This app does not have access to connect to the remote device"));
-                    return;
-                }
+                    DeviceAccessStatus.DeniedByUser => "This app does not have access to connect to the remote device. Please grant access in Settings > Privacy > Other Devices",
+                    DeviceAccessStatus.DeniedBySystem => "Access denied by system. This app does not have access to connect to the remote device",
+                    _ => null
+                };
+                if (accessError != null)
+                    Log.Warning("WindowsRT.BluetoothService: Device access status is {Status}. Trying to connect anyway", accessStatus);
 
                 // If not, try to get the Bluetooth device
                 try
@@ -246,7 +237,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                     Log.Error($"WindowsRT.BluetoothService: BluetoothDevice.FromIdAsync returned NULL");
                     BluetoothErrorAsync?.Invoke(this,
                         new BluetoothException(BluetoothException.ErrorCodes.ConnectFailed,
-                            "Unable to retrieve device object. Try to re-pair your Bluetooth device."));
+                            accessError ?? "Unable to retrieve device object. Try to re-pair your Bluetooth device."));
                     return;
                 }
 
@@ -263,7 +254,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                     Log.Error($"WindowsRT.BluetoothService: SPP service not discovered");
                     BluetoothErrorAsync?.Invoke(this,
                         new BluetoothException(BluetoothException.ErrorCodes.ConnectFailed,
-                            "Unable to find Bluetooth service. Your earbuds are out of range or ran out of battery."));
+                            accessError ?? "Unable to find Bluetooth service. Your earbuds are out of range or ran out of battery."));
                     return;
                 }
 
