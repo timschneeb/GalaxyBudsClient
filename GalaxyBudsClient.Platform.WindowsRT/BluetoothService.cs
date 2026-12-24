@@ -33,6 +33,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
         private DataWriter? _writer;
         private RfcommDeviceService? _service;
         private global::Windows.Devices.Bluetooth.BluetoothDevice? _bluetoothDevice;
+        private string _currentUuid = string.Empty;
 
         private Task? _loop; 
         private CancellationTokenSource _readerCancellation = new();
@@ -102,9 +103,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                             if ((bool) deviceInfoUpdate.Properties["System.Devices.Aep.IsConnected"])
                             {
                                 Log.Debug($"WindowsRT.BluetoothService: Target device connected");
-                                await ConnectAsync(x.Address,
-                                    _service?.ServiceId?.AsString() ?? "{00001101-0000-1000-8000-00805F9B34FB}",
-                                    CancellationToken.None);
+                                await ConnectAsync(x.Address, _currentUuid, CancellationToken.None);
                             }
                             else
                             {
@@ -185,6 +184,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                 return;
             }
             
+            _currentUuid = serviceUuid;
             Connecting?.Invoke(this, EventArgs.Empty);
 
             try
