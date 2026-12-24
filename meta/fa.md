@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>80%</td><td>122 missing string(s)</td></tr>
+<tr><td>80%</td><td>123 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -111,6 +111,7 @@ You can choose one of these solutions to fix this issue:
 • Use an app like 'Hail' or 'Ice Box' to temporarily freeze the official Galaxy Buds plugin for the Samsung Wearable app to prevent it from running.
     </td></tr>
 <tr><td><code>fw_fail_corrupted</code></td><td>This firmware file is incomplete or damaged. Please download it again.</td></tr>
+<tr><td><code>fw_fail_not_coupled</code></td><td>The left and right earbuds are not connected to each other. Make sure both are turned on and nearby, then try again.</td></tr>
 <tr><td><code>rename_warn_oneui_title</code></td><td>Important information for OneUI users</td></tr>
 <tr><td><code>rename_warn_oneui</code></td><td>If your device is running Samsung OneUI, you should use Samsung's official method to rename your earbuds in the system settings. Otherwise, there will be connection issues while setting a new name.</td></tr>
 <tr><td><code>page_spatial_audio</code></td><td>360 Audio</td></tr>

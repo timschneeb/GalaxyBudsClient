@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>39%</td><td>385 missing string(s)</td></tr>
+<tr><td>39%</td><td>386 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -381,6 +381,7 @@ Press 'Continue' to start the update.</td></tr>
 Details:</td></tr>
 <tr><td><code>fw_fail_connection</code></td><td>Lost connection to the device. The firmware transfer has been cancelled.</td></tr>
 <tr><td><code>fw_fail_session</code></td><td>Failed to open a new session. The device returned an error code ({0})</td></tr>
+<tr><td><code>fw_fail_not_coupled</code></td><td>The left and right earbuds are not connected to each other. Make sure both are turned on and nearby, then try again.</td></tr>
 <tr><td><code>fw_fail_copy</code></td><td>Failed to copy firmware binary. Please reconnect and try again. Error code returned by device: {0}</td></tr>
 <tr><td><code>fw_fail_verify</code></td><td>Failed to verify/install firmware binary. Please reconnect and try again. Error code returned by device: {0}</td></tr>
 <tr><td><code>fw_fail_connection_precheck</code></td><td>The device is currently not connected. Please check your Bluetooth system settings and reconnect.</td></tr>

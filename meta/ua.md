@@ -4,7 +4,7 @@ This file is auto-generated and automatically updated. Do not modify this file m
 
 <table>
 <tr><th>Progress</th><th>Count</th></tr>
-<tr><td>48%</td><td>327 missing string(s)</td></tr>
+<tr><td>48%</td><td>328 missing string(s)</td></tr>
 </table>
 
 ### Missing strings
@@ -320,6 +320,7 @@ You can choose one of these solutions to fix this issue:
 
 You are attempting to flash a firmware for the {0} onto your {1}. This can permanently brick your earbuds.</td></tr>
 <tr><td><code>fw_fail_corrupted</code></td><td>This firmware file is incomplete or damaged. Please download it again.</td></tr>
+<tr><td><code>fw_fail_not_coupled</code></td><td>The left and right earbuds are not connected to each other. Make sure both are turned on and nearby, then try again.</td></tr>
 <tr><td><code>window_open</code></td><td>Open</td></tr>
 <tr><td><code>budsapp_header</code></td><td>Bluetooth compatibility info</td></tr>
 <tr><td><code>budsapp_text_p1</code></td><td>The official Galaxy Buds app is installed alongside this application.</td></tr>
