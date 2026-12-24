@@ -17,7 +17,7 @@ using BluetoothDevice = GalaxyBudsClient.Platform.Model.BluetoothDevice;
 
 namespace GalaxyBudsClient.Platform.WindowsRT
 {
-    public class BluetoothService : IBluetoothService
+    public class BluetoothService : IBluetoothService, IDisposable
     {
         public event EventHandler<BluetoothException>? BluetoothErrorAsync;
         public event EventHandler? Connecting;
@@ -29,6 +29,7 @@ namespace GalaxyBudsClient.Platform.WindowsRT
         public bool IsConnecting { set; get; }
 
         private readonly DeviceWatcher _deviceWatcher;
+        private volatile bool _disposed;
         private StreamSocket? _socket;
         private DataWriter? _writer;
         private RfcommDeviceService? _service;
@@ -245,6 +246,10 @@ namespace GalaxyBudsClient.Platform.WindowsRT
                 var rfcommServices = await _bluetoothDevice.GetRfcommServicesForIdAsync(
                     RfcommServiceId.FromUuid(new Guid(serviceUuid)), BluetoothCacheMode.Uncached);
 
+                // Another backend took over in the meantime
+                if (_disposed)
+                    return;
+
                 if (rfcommServices.Services.Count > 0)
                 {
                     _service = rfcommServices.Services[0];
@@ -393,6 +398,13 @@ namespace GalaxyBudsClient.Platform.WindowsRT
         {
             await Task.Delay(100);
             return _deviceCache.Cast<BluetoothDevice>().ToArray();
+        }
+
+        public void Dispose()
+        {
+            _disposed = true;
+            if (_deviceWatcher.Status is DeviceWatcherStatus.Started or DeviceWatcherStatus.EnumerationCompleted)
+                _deviceWatcher.Stop();
         }
 
         private async void BluetoothServiceLoop()

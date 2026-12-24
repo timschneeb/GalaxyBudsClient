@@ -48,14 +48,10 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
         _instance = new BluetoothImpl();
     }
 
-    private readonly IBluetoothService _backend;
+    private IBluetoothService _backend;
     public bool CanBeSsc => _backend.CanBeSsc;
     public bool IsSsc => _backend.IsSsc;
-    public event EventHandler? IsSscChanged
-    {
-        add => _backend.IsSscChanged += value;
-        remove => _backend.IsSscChanged -= value;
-    }
+    public event EventHandler? IsSscChanged;
     
     public event EventHandler? Connected;
     public event EventHandler? Connecting;
@@ -101,6 +97,17 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
 
     private BluetoothImpl()
     {
+        _backend = CreateBackend();
+        _loop = Task.Run(DataConsumerLoop, _loopCancelSource.Token);
+        AttachBackend();
+
+        EventDispatcher.Instance.EventReceived += OnEventReceived;
+        MessageReceived += SppMessageReceiver.Instance.MessageReceiver;
+        InvalidDataReceived += OnInvalidDataReceived;
+    }
+
+    private static IBluetoothService CreateBackend()
+    {
         IBluetoothService? backend = null;
         
         try
@@ -121,32 +128,43 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
             Log.Warning("BluetoothImpl: Using Dummy.BluetoothService");
             backend = new DummyBluetoothService();
         }
-        
-        _backend = backend;
-        _loop = Task.Run(DataConsumerLoop, _loopCancelSource.Token);
-            
-        _backend.Connecting += (_, _) =>
-        {
-            // Don't mix leftovers of the previous connection with new data
-            lock (IncomingQueue)
-            {
-                IncomingQueue.Clear();
-                _discardIncomingData = true;
-            }
 
-            if (AlternativeModeEnabled)
-                ConnectingAlternative?.Invoke(this, EventArgs.Empty);
-            else
-                Connecting?.Invoke(this, EventArgs.Empty);
-        };
-        _backend.BluetoothErrorAsync += (_, exception) => OnBluetoothError(exception); 
+        return backend;
+    }
+
+    private void AttachBackend()
+    {
+        _backend.Connecting += OnConnecting;
+        _backend.BluetoothErrorAsync += OnBackendError;
         _backend.NewDataAvailable += OnNewDataAvailable;
         _backend.RfcommConnected += OnRfcommConnected;
         _backend.Disconnected += OnDisconnected;
+        _backend.IsSscChanged += OnIsSscChanged;
+    }
 
-        EventDispatcher.Instance.EventReceived += OnEventReceived;
-        MessageReceived += SppMessageReceiver.Instance.MessageReceiver;
-        InvalidDataReceived += OnInvalidDataReceived;
+    private void DetachBackend()
+    {
+        _backend.Connecting -= OnConnecting;
+        _backend.BluetoothErrorAsync -= OnBackendError;
+        _backend.NewDataAvailable -= OnNewDataAvailable;
+        _backend.RfcommConnected -= OnRfcommConnected;
+        _backend.Disconnected -= OnDisconnected;
+        _backend.IsSscChanged -= OnIsSscChanged;
+    }
+
+    /// <summary>
+    /// Replaces the backend with a new one from the current platform creator.
+    /// Unlike <see cref="Reallocate"/>, this keeps the instance and all event subscriptions of the app.
+    /// </summary>
+    public async Task SwitchBackendAsync()
+    {
+        await DisconnectAsync(AlternativeModeEnabled);
+
+        DetachBackend();
+        (_backend as IDisposable)?.Dispose();
+        _backend = CreateBackend();
+        AttachBackend();
+        Log.Debug("BluetoothImpl: Switched backend to {Backend}", _backend.GetType().FullName);
     }
 
     public bool SetAltMode(bool altMode)
@@ -217,6 +235,25 @@ public sealed partial class BluetoothImpl : ReactiveObject, IDisposable
                 .ContinueWith(_ => ConnectAsync());
         }
     }
+
+    private void OnConnecting(object? sender, EventArgs e)
+    {
+        // Don't mix leftovers of the previous connection with new data
+        lock (IncomingQueue)
+        {
+            IncomingQueue.Clear();
+            _discardIncomingData = true;
+        }
+
+        if (AlternativeModeEnabled)
+            ConnectingAlternative?.Invoke(this, EventArgs.Empty);
+        else
+            Connecting?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void OnIsSscChanged(object? sender, EventArgs e) => IsSscChanged?.Invoke(this, e);
+
+    private void OnBackendError(object? sender, BluetoothException exception) => OnBluetoothError(exception);
 
     private void OnBluetoothError(BluetoothException exception)
     {

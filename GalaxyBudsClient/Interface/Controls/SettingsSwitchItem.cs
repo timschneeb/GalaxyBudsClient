@@ -14,7 +14,7 @@ public class SettingsSwitchItem : SettingsSymbolItem
     public SettingsSwitchItem()
     {
         _toggle = new ToggleSwitch();
-        _toggle.IsCheckedChanged += (_, _) => IsChecked = _toggle.IsChecked;
+        _toggle.IsCheckedChanged += OnToggleIsCheckedChanged;
 
         Click += OnClick;
         IsClickEnabled = true;
@@ -52,7 +52,16 @@ public class SettingsSwitchItem : SettingsSymbolItem
 
     private void OnClick(object? sender, RoutedEventArgs e)
     {
-        IsChecked = !IsChecked;
+        _toggle.IsChecked = !IsChecked;
+    }
+
+    private void OnToggleIsCheckedChanged(object? sender, RoutedEventArgs e)
+    {
+        // Already equal if the change came from the property instead of the user
+        if (IsChecked == _toggle.IsChecked)
+            return;
+
+        IsChecked = _toggle.IsChecked;
         RaiseEvent(new RoutedEventArgs(IsCheckedChangedEvent));
     }
 
