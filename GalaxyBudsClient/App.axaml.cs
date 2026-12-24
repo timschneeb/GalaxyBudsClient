@@ -138,6 +138,9 @@ public class App : Application
             
             TrayManager.Init();
             BatteryHistoryManager.Init();
+
+            // Don't wait for the main window to open; it stays closed when starting minimized
+            Dispatcher.UIThread.Post(() => HotkeyReceiverManager.Instance.Update(true));
         }
         else if (ApplicationLifetime is IActivityApplicationLifetime activityLifetime)
         {

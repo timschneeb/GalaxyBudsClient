@@ -111,9 +111,6 @@ public partial class MainWindow : StyledAppWindow
             {
                 Utils.Interface.Dialogs.ShowDevTools();
             }
-            
-            HotkeyReceiverManager.Reset();
-            HotkeyReceiverManager.Instance.Update(true);
         }
 
         if(_firstShow)
