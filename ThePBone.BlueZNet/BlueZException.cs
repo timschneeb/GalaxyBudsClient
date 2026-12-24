@@ -15,6 +15,8 @@ namespace ThePBone.BlueZNet
             DoesNotExist,
             Failed,
             NotPermitted,
+            NotReady,
+            ProfileUnavailable,
             
             NoAdaptersAvailable,
             Unknown
@@ -55,6 +57,12 @@ namespace ThePBone.BlueZNet
                     break;
                 case "org.bluez.Error.DoesNotExist":
                     ErrorCode = ErrorCodes.DoesNotExist;
+                    break;
+                case "org.bluez.Error.NotReady":
+                    ErrorCode = ErrorCodes.NotReady;
+                    break;
+                case "org.bluez.Error.BREDR.ProfileUnavailable":
+                    ErrorCode = ErrorCodes.ProfileUnavailable;
                     break;
                 default:
                     ErrorCode = ErrorCodes.Unknown;
