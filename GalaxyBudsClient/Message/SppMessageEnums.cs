@@ -259,12 +259,12 @@ public enum MsgIds
     UNKNOWN_229 = 229,
     UNKNOWN_230 = 230,
     UNKNOWN_231 = 231,
-    UNKNOWN_232 = 232,
+    SD_SPEAKER_START = 232,
     SD_SPEAKER_RES = 233,
     SELF_DIAGNOSTICS = 234, /* prior: SD_MIC_RES */
-    UNKNOWN_235 = 235,
-    UNKNOWN_236 = 236,
-    UNKNOWN_237 = 237,
+    SD_SPEAKER_STOP = 235,
+    SD_TOUCH_START = 236,
+    SD_TOUCH_STOP = 237,
     UNKNOWN_238 = 238,
     UNKNOWN_239 = 239,
     UNKNOWN_240 = 240,
@@ -287,6 +287,7 @@ public enum MsgIds
 
 /// <summary>
 /// Commands inside <see cref="MsgIds.SELF_DIAGNOSTICS"/>, used by Buds3 and later.
+/// Buds2 Pro, Buds FE and Buds Core have a separate message id (SD_*) for each of them.
 /// </summary>
 public enum SelfDiagnosticsCommands : ushort
 {
@@ -298,7 +299,8 @@ public enum SelfDiagnosticsCommands : ushort
     TouchStart = 0x0305, // Buds On
     TouchDetected = 0x0306, // Buds On
     // 0x0302 and 0x0307 should stop the pinch and touch test, but the firmware starts it again.
-    // It stops by itself 10 seconds after the last start.
+    // It stops by itself 10 seconds after the last start. Only the separate message works.
+    TouchStop = 0x0307,
     SpeakerStart = 0x0400,
     SpeakerFinished = 0x0401,
     SpeakerStop = 0x0402

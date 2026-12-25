@@ -65,5 +65,6 @@ public enum Features
     AutomaticEarDetection,
     TouchHoldVolume,
     SelfDiagnosis,
+    SelfDiagnosisLegacy,
     WirelessCharging,
 }

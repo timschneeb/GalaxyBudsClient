@@ -26,6 +26,7 @@ public partial class FindMyBudsPageViewModel : MainPageViewModelBase
     [Reactive] private bool _isSearching;
     [Reactive] private bool _isLeftMuted;
     [Reactive] private bool _isRightMuted;
+    private bool _isReceivingMuteUpdate;
     
     public FindMyBudsPageViewModel()
     {
@@ -52,7 +53,7 @@ public partial class FindMyBudsPageViewModel : MainPageViewModelBase
                 await BluetoothImpl.Instance.SendRequestAsync(cmd);
                 break;
             }
-            case nameof(IsLeftMuted) or nameof(IsRightMuted):
+            case nameof(IsLeftMuted) or nameof(IsRightMuted) when !_isReceivingMuteUpdate:
                 await BluetoothImpl.Instance.SendAsync(new FmgMuteEarbudEncoder
                 {
                     IsLeftMuted = IsLeftMuted,
@@ -92,8 +93,11 @@ public partial class FindMyBudsPageViewModel : MainPageViewModelBase
 
     private void OnFindMyGearMuteUpdated(object? sender, MuteUpdateDecoder e)
     {
+        // Don't send the state back. This would undo the change of the other side.
+        _isReceivingMuteUpdate = true;
         IsLeftMuted = e.LeftMuted;
         IsRightMuted = e.RightMuted;
+        _isReceivingMuteUpdate = false;
     }
 
     private void OnFindMyGearStopped(object? sender, EventArgs e)

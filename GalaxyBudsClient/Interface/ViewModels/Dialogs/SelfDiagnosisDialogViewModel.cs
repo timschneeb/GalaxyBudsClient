@@ -14,8 +14,9 @@ using GalaxyBudsClient.Model.Specifications;
 namespace GalaxyBudsClient.Interface.ViewModels.Dialogs;
 
 /// <summary>
-/// Runs the self diagnosis of Buds3 and later. The earbuds of these models don't fill in most values
-/// of the old <see cref="MsgIds.SELF_TEST"/> response, so it always reports failures.
+/// Runs all tests that the connected model supports.
+/// Buds3 and later don't fill in most values of the <see cref="MsgIds.SELF_TEST"/> response, and Buds Core don't
+/// answer it at all. Models before Buds2 Pro have no other diagnosis commands.
 /// </summary>
 public partial class SelfDiagnosisDialogViewModel : ViewModelBase
 {
@@ -73,27 +74,43 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
         _time = time ?? TimeProvider.System;
 
         // First everything that runs without the user, then in the ears, then in the case
-        List<SelfDiagnosisItemViewModel> items =
-        [
-            new(Strings.SelfdiagBattery, TestBatteryAsync) { IsRepeatable = false },
-            new(Strings.SelfdiagTemperature, TestTemperatureAsync),
-            new(Strings.SelfdiagAccelerometer, TestAccelerometerAsync),
-            new(Strings.SelfdiagVersion, TestVersionAsync),
-            new(Strings.SelfdiagWearing, TestWearingAsync)
-        ];
+        var items = new List<SelfDiagnosisItemViewModel>();
+        if (spec.Device != Models.Buds)
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagBattery, TestBatteryAsync) { IsRepeatable = false });
+        if (spec.Supports(Features.SelfDiagnosis))
+        {
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagTemperature, TestTemperatureAsync));
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagAccelerometer, TestAccelerometerAsync));
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagVersion, TestVersionAsync));
+        }
+        else if (spec.Device != Models.BudsCore)
+        {
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagSensors, TestSensorsAsync));
+        }
+
+        items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagWearing, TestWearingAsync));
         if (spec.Supports(Features.GearFitTest))
             items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagFit, TestFitAsync));
-        items.Add(new SelfDiagnosisItemViewModel(HasTouchSensor ? Strings.SelfdiagTouch : Strings.SelfdiagPinch, TestTouchAsync));
-        items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagSpeaker, TestSpeakerAsync));
-        items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagWiredCharging,
-            (item, cancel) => TestChargingAsync(item, SelfDiagnosticsCommands.WiredCharging, cancel)));
-        if (spec.Supports(Features.WirelessCharging))
-            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagWirelessCharging,
-                (item, cancel) => TestChargingAsync(item, SelfDiagnosticsCommands.WirelessCharging, cancel)));
+
+        if (spec.Supports(Features.SelfDiagnosis) || IsLegacy)
+        {
+            items.Add(new SelfDiagnosisItemViewModel(HasTouchSensor ? Strings.SelfdiagTouch : Strings.SelfdiagPinch, TestTouchAsync));
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagSpeaker, TestSpeakerAsync));
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagWiredCharging,
+                (item, cancel) => TestChargingAsync(item, SelfDiagnosticsCommands.WiredCharging, cancel)));
+            if (spec.Supports(Features.WirelessCharging))
+                items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagWirelessCharging,
+                    (item, cancel) => TestChargingAsync(item, SelfDiagnosticsCommands.WirelessCharging, cancel)));
+        }
+        else
+        {
+            items.Add(new SelfDiagnosisItemViewModel(Strings.SelfdiagSpeaker, TestSpeakerByRingingAsync));
+        }
         Items = items;
     }
 
-    private bool HasTouchSensor => _spec.Device == Models.BudsOn;
+    private bool IsLegacy => _spec.Supports(Features.SelfDiagnosisLegacy);
+    private bool HasTouchSensor => _spec.Device == Models.BudsOn || IsLegacy;
 
     #region Control
 
@@ -200,12 +217,17 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
         if (response == null)
             return NoResponse();
 
-        var result = JudgeSides(
-            side => side == Devices.L ? !response.IsLeftBatteryBad : !response.IsRightBatteryBad,
-            side => string.Format(Strings.SelfdiagCycles, side == Devices.L ? response.LeftCycles : response.RightCycles));
+        // Without a known limit, the numbers are only for information
+        if (response.MaximumCycles == null)
+            return JudgeSides(_ => true, verdict: Cycles);
+
+        var result = JudgeSides(side => side == Devices.L ? !response.IsLeftBatteryBad : !response.IsRightBatteryBad, Cycles);
         return response.IsLeftBatteryBad || response.IsRightBatteryBad
             ? result with { Description = $"{result.Description}. {string.Format(Strings.SelfdiagBatteryBad, response.MaximumCycles)}" }
             : result;
+
+        string Cycles(Devices side) =>
+            string.Format(Strings.SelfdiagCycles, side == Devices.L ? response.LeftCycles : response.RightCycles);
     }
 
     private async Task<SelfDiagnosisResult> TestTemperatureAsync(SelfDiagnosisItemViewModel item, CancellationToken cancel)
@@ -249,6 +271,45 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
                (response.RightBluetoothAddress || !IsPresent(Devices.R))
             ? Passed(Strings.SelfdiagVersionPass)
             : Failed(Strings.SelfdiagVersionFail);
+    }
+
+    private async Task<SelfDiagnosisResult> TestSensorsAsync(SelfDiagnosisItemViewModel item, CancellationToken cancel)
+    {
+        var response = await RequestSelfTestAsync(cancel);
+        if (response == null)
+            return NoResponse();
+
+        (string Name, bool Left, bool Right)[] tests =
+        [
+            (Strings.SystemBtaddr, response.LeftBluetoothAddress, response.RightBluetoothAddress),
+            (Strings.SystemSerial, response.LeftSerialNo, response.RightSerialNo),
+            (Strings.SystemProximity, response.LeftProximity, response.RightProximity),
+            (Strings.SystemThermo, response.LeftThermistor, response.RightThermistor),
+            (Strings.SystemAdcSoc, response.LeftAdcSoc, response.RightAdcSoc),
+            (Strings.SystemAdcVoltage, response.LeftAdcVCell, response.RightAdcVCell),
+            (Strings.SystemAdcCurrent, response.LeftAdcCurrent, response.RightAdcCurrent),
+            (Strings.SystemHall, response.LeftHall, response.RightHall),
+            (Strings.SystemAccel, response.AllLeftAccelerator, response.AllRightAccelerator)
+        ];
+
+        var failed = new List<string>();
+        if (!response.HardwareVersion)
+            failed.Add(Strings.SystemHwver);
+        if (!response.SoftwareVersion)
+            failed.Add(Strings.SystemSwver);
+        if (!response.TouchFirmwareVersion)
+            failed.Add(Strings.SystemTouchver);
+        foreach (var (name, left, right) in tests)
+        {
+            if (!left && IsPresent(Devices.L))
+                failed.Add($"{name} ({Strings.Left})");
+            if (!right && IsPresent(Devices.R))
+                failed.Add($"{name} ({Strings.Right})");
+        }
+
+        return failed.Count == 0
+            ? Passed(Strings.SelfdiagSensorsPass)
+            : Failed($"{Strings.SelftestFail}: {string.Join(", ", failed)}");
     }
 
     private Task<SelfTestDecoder?> RequestSelfTestAsync(CancellationToken cancel)
@@ -327,12 +388,13 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
         foreach (var side in Sides)
             prompt[side].Set(Strings.SelfdiagChecking);
 
-        var response = await QueryAsync<SelfDiagnosticsDecoder>(new SelfDiagnosticsEncoder { Command = command }.Encode(),
+        var response = await QueryAsync<SelfDiagnosticsDecoder>(Request(command),
             x => x.Command == command, ChargingTimeout, cancel);
         return response?.Value switch
         {
             null => NoResponse(),
             0 => Passed(Strings.SelfdiagChargingPass),
+            1 => Failed(Strings.SelfdiagChargingBattery), // Buds Core
             2 => Failed(Strings.SelfdiagChargingNotInCase),
             3 => Failed(isWireless ? Strings.SelfdiagChargingNoPad : Strings.SelfdiagChargingNoCable),
             4 => Failed(Strings.SelfdiagChargingTooHot),
@@ -381,18 +443,26 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
     {
         CanSkip = true;
         var prompt = item.OpenPrompt();
-        return await TestSidesAsync(prompt, side => TestTouchAsync(prompt, side, cancel), Strings.SelfdiagDetected, Strings.SelfdiagNotDetected);
+        try
+        {
+            return await TestSidesAsync(prompt, side => TestTouchAsync(prompt, side, cancel), Strings.SelfdiagDetected, Strings.SelfdiagNotDetected);
+        }
+        finally
+        {
+            // Without this, touches stay blocked on Buds Core. The right side has to be the last one.
+            if (IsLegacy)
+            {
+                foreach (var side in Sides)
+                    await _send(Request(SelfDiagnosticsCommands.TouchStop, side));
+            }
+        }
     }
 
     private async Task<bool> TestTouchAsync(SelfDiagnosisPromptViewModel prompt, Devices side, CancellationToken cancel)
     {
         var isLeft = side == Devices.L;
         var detected = HasTouchSensor ? SelfDiagnosticsCommands.TouchDetected : SelfDiagnosticsCommands.PinchDetected;
-        var request = new SelfDiagnosticsEncoder
-        {
-            Command = HasTouchSensor ? SelfDiagnosticsCommands.TouchStart : SelfDiagnosticsCommands.PinchStart,
-            Side = side
-        };
+        var start = HasTouchSensor ? SelfDiagnosticsCommands.TouchStart : SelfDiagnosticsCommands.PinchStart;
 
         while (true)
         {
@@ -403,7 +473,7 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
 
             using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancel);
             var answer = prompt.AskAsync(attempt.Token, SelfDiagnosisAnswer.NotDetected);
-            var touch = RequestAsync<SelfDiagnosticsDecoder>(request.Encode(),
+            var touch = RequestAsync<SelfDiagnosticsDecoder>(Request(start, side),
                 x => x.Command == detected && x.Side == side, TouchTimeout, attempt.Token);
             _ = prompt.CountDownAsync(TouchTimeout, _time, attempt.Token);
 
@@ -448,7 +518,7 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
             using var attempt = CancellationTokenSource.CreateLinkedTokenSource(cancel);
             var answer = prompt.AskAsync(attempt.Token, SelfDiagnosisAnswer.Yes, SelfDiagnosisAnswer.No, SelfDiagnosisAnswer.PlayAgain);
             var sound = RequestAsync<SelfDiagnosticsDecoder>(
-                new SelfDiagnosticsEncoder { Command = SelfDiagnosticsCommands.SpeakerStart, Side = side }.Encode(),
+                Request(SelfDiagnosticsCommands.SpeakerStart, side),
                 x => x.Command == SelfDiagnosticsCommands.SpeakerFinished, SpeakerTimeout, attempt.Token);
             try
             {
@@ -465,11 +535,61 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
             finally
             {
                 if (!sound.IsCompletedSuccessfully)
-                    await _send(new SelfDiagnosticsEncoder { Command = SelfDiagnosticsCommands.SpeakerStop, Side = side }.Encode());
+                    await _send(Request(SelfDiagnosticsCommands.SpeakerStop, side));
                 attempt.Cancel();
             }
         }
     }
+
+    /// <summary>
+    /// For models without a speaker test: use the sound that helps to find lost earbuds and mute one side at a time
+    /// </summary>
+    private async Task<SelfDiagnosisResult> TestSpeakerByRingingAsync(SelfDiagnosisItemViewModel item, CancellationToken cancel)
+    {
+        CanSkip = true;
+        var prompt = item.OpenPrompt();
+
+        // The sound is too loud for the ears
+        while (Sides.Any(IsWorn))
+        {
+            var update = NextAsync<BaseMessageDecoder>(x => x is IBasicStatusUpdate, cancel);
+            prompt.SetText(Strings.SelfdiagTakeOutTitle, Strings.SelfdiagTakeOutHint);
+            foreach (var side in Sides)
+                prompt[side].Set(IsWorn(side) ? Strings.SelfdiagWorn : Strings.SelfdiagNotWorn, active: IsWorn(side), done: !IsWorn(side));
+            await update;
+        }
+
+        prompt.SetText(Strings.SelfdiagRingTitle, Strings.SelfdiagRingHint);
+        foreach (var side in Sides)
+            prompt[side].Set(IsPresent(side) ? Strings.SelfdiagNotWorn : Strings.PlacementDisconnected);
+        await prompt.AskAsync(cancel, SelfDiagnosisAnswer.Start);
+
+        await _send(Request(MsgIds.FIND_MY_EARBUDS_START));
+        try
+        {
+            return await TestSidesAsync(prompt, side => TestRingingAsync(prompt, side, cancel), Strings.SelfdiagHeard, Strings.SelfdiagNotHeard);
+        }
+        finally
+        {
+            await MuteAsync(null);
+            await _send(Request(MsgIds.FIND_MY_EARBUDS_STOP));
+        }
+    }
+
+    private async Task<bool> TestRingingAsync(SelfDiagnosisPromptViewModel prompt, Devices side, CancellationToken cancel)
+    {
+        prompt.SetText(side == Devices.L ? Strings.SelfdiagSpeakerLeft : Strings.SelfdiagSpeakerRight, Strings.SelfdiagRingingHint);
+        prompt[side].Set(Strings.SelfdiagPlaying, active: true);
+        
+        await MuteAsync(side == Devices.L ? Devices.R : Devices.L);
+        return await prompt.AskAsync(cancel, SelfDiagnosisAnswer.Yes, SelfDiagnosisAnswer.No) == SelfDiagnosisAnswer.Yes;
+    }
+
+    private Task MuteAsync(Devices? side) => _send(new FmgMuteEarbudEncoder
+    {
+        IsLeftMuted = side == Devices.L,
+        IsRightMuted = side == Devices.R
+    }.Encode());
 
     private async Task<SelfDiagnosisResult> TestSidesAsync(SelfDiagnosisPromptViewModel prompt, Func<Devices, Task<bool>> test,
         string passed, string failed)
@@ -503,6 +623,9 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
         (side == Devices.L ? _status?.PlacementL : _status?.PlacementR) == PlacementStates.Wearing;
 
     private static SppMessage Request(MsgIds id, params byte[] payload) => new(id, MsgTypes.Request, payload);
+
+    private SppMessage Request(SelfDiagnosticsCommands command, Devices? side = null) =>
+        new SelfDiagnosticsEncoder { TargetModel = _spec.Device, Command = command, Side = side }.Encode();
 
     private static SelfDiagnosisResult Passed(string description) => new(SelfDiagnosisState.Passed, description);
     private static SelfDiagnosisResult Failed(string description) => new(SelfDiagnosisState.Failed, description);

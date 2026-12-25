@@ -25,6 +25,33 @@ public class SelfDiagnosisTests
         Convert.ToHexString(message.Payload).Should().Be(payload);
     }
 
+    [TestCase(SelfDiagnosticsCommands.WiredCharging, null, MsgIds.SD_CABLE_CHARGING, 0xFF)]
+    [TestCase(SelfDiagnosticsCommands.WirelessCharging, null, MsgIds.SD_WIRELESS_CHARGING, 0xFF)]
+    [TestCase(SelfDiagnosticsCommands.TouchStart, Devices.L, MsgIds.SD_TOUCH_START, 1)]
+    [TestCase(SelfDiagnosticsCommands.TouchStop, Devices.R, MsgIds.SD_TOUCH_STOP, 0)]
+    [TestCase(SelfDiagnosticsCommands.SpeakerStart, Devices.R, MsgIds.SD_SPEAKER_START, 0)]
+    [TestCase(SelfDiagnosticsCommands.SpeakerStop, Devices.L, MsgIds.SD_SPEAKER_STOP, 1)]
+    public void Encoder_UsesSeparateMessagesOnOlderModels(SelfDiagnosticsCommands command, Devices? side, MsgIds id, byte value)
+    {
+        var message = new SelfDiagnosticsEncoder { TargetModel = Models.Buds2Pro, Command = command, Side = side }.Encode();
+
+        message.Id.Should().Be(id);
+        message.Payload.Should().Equal(value);
+    }
+
+    [TestCase(Models.BudsFe, new byte[] { 1, 0xFE, 0 }, SelfDiagnosticsCommands.TouchDetected, Devices.L)]
+    [TestCase(Models.BudsCore, new byte[] { 0, 0xFE }, SelfDiagnosticsCommands.TouchDetected, Devices.R)]
+    // Normal touches don't belong to the test, other models use the id for something else
+    [TestCase(Models.BudsFe, new byte[] { 1, 0, 0 }, null, null)]
+    [TestCase(Models.Buds4Pro, new byte[] { 1, 0xFE, 0 }, null, null)]
+    public void TouchDecoder_OnlyAcceptsTouchesOfTheTest(Models model, byte[] payload, SelfDiagnosticsCommands? command, Devices? side)
+    {
+        var decoder = new SelfDiagnosticsTouchDecoder(Message(MsgIds.TOUCH_ON_BUDS, payload, model));
+
+        decoder.Command.Should().Be(command);
+        decoder.Side.Should().Be(side);
+    }
+
     [TestCase("01030101", SelfDiagnosticsCommands.PinchDetected, 1, Devices.L)]
     [TestCase("06030100", SelfDiagnosticsCommands.TouchDetected, 0, Devices.R)]
     [TestCase("02010103", SelfDiagnosticsCommands.WiredCharging, 3, null)]
@@ -44,6 +71,9 @@ public class SelfDiagnosisTests
     [TestCase(Models.Buds4Pro, 400, true)]
     [TestCase(Models.BudsPlus, 149, false)]
     [TestCase(Models.BudsPlus, 150, true)]
+    [TestCase(Models.BudsPro, 900, false)]
+    [TestCase(Models.BudsCore, 999, false)]
+    [TestCase(Models.BudsCore, 1000, true)]
     public void BatteryCycles_UseTheLimitOfTheModel(Models model, int cycles, bool isBad)
     {
         var decoder = new SocBatteryCycleDecoder(Cycles(12, cycles, model));
@@ -54,6 +84,14 @@ public class SelfDiagnosisTests
         decoder.IsRightBatteryBad.Should().Be(isBad);
     }
 
+    [TestCase(Models.Buds, 3)]
+    [TestCase(Models.BudsPlus, 4)]
+    [TestCase(Models.BudsLive, 4)]
+    [TestCase(Models.BudsPro, 4)]
+    [TestCase(Models.Buds2, 5)]
+    [TestCase(Models.Buds2Pro, 8)]
+    [TestCase(Models.BudsFe, 7)]
+    [TestCase(Models.BudsCore, 6)]
     [TestCase(Models.Buds3, 10)]
     [TestCase(Models.Buds3Fe, 9)]
     [TestCase(Models.Buds3Pro, 10)]
@@ -62,15 +100,14 @@ public class SelfDiagnosisTests
     [TestCase(Models.BudsOn, 8)]
     public void Items_DependOnTheModel(Models model, int count)
     {
-        var spec = DeviceSpecHelper.FindByModel(model)!;
-
-        spec.Supports(Features.SelfDiagnosis).Should().BeTrue();
         new Earbuds(model).ViewModel.Items.Should().HaveCount(count);
     }
 
-    [TestCase(Models.Buds4Pro)]
-    [TestCase(Models.BudsOn)]
-    public async Task HealthyEarbuds_PassEverything(Models model)
+    [Test]
+    public async Task HealthyEarbuds_PassEverything(
+        [Values(Models.Buds, Models.BudsPlus, Models.BudsLive, Models.BudsPro, Models.Buds2, Models.Buds2Pro, Models.BudsFe,
+            Models.BudsCore, Models.Buds3, Models.Buds3Fe, Models.Buds3Pro, Models.Buds4, Models.Buds4Pro, Models.BudsOn)]
+        Models model)
     {
         var earbuds = new Earbuds(model);
 
@@ -290,6 +327,71 @@ public class SelfDiagnosisTests
     }
 
     [Test]
+    public async Task Sensors_NameEveryFailedPart()
+    {
+        // Left proximity and right hall sensor
+        var earbuds = new Earbuds(Models.Buds2) { SelfTestResult = 1 << 13 | 1 << 24 };
+
+        await earbuds.PlayUntilFinished(earbuds.ViewModel.RetryAsync(earbuds.Item("Sensors")));
+
+        earbuds.Item("Sensors").State.Should().Be(SelfDiagnosisState.Failed);
+        earbuds.Item("Sensors").Description.Should().Be("Fail: Proximity measurement (Left), Hall measurement (Right)");
+    }
+
+    [Test]
+    public async Task BatteryWithoutKnownLimit_OnlyShowsTheCycles()
+    {
+        var earbuds = new Earbuds(Models.BudsPro) { RightCycles = 900 };
+
+        await earbuds.PlayUntilFinished(earbuds.ViewModel.RetryAsync(earbuds.Item("Battery health")));
+
+        earbuds.Item("Battery health").State.Should().Be(SelfDiagnosisState.Passed);
+        earbuds.Item("Battery health").Description.Should().Be("Left: 128 cycles, Right: 900 cycles");
+    }
+
+    [Test]
+    public async Task TouchTestOfOlderModels_IsAlwaysStopped()
+    {
+        // Buds Core block all touches until the right side has been stopped
+        var earbuds = new Earbuds(Models.BudsCore) { IsSilent = true };
+
+        var run = earbuds.ViewModel.RetryAsync(earbuds.Item("Touch"));
+        earbuds.ViewModel.Close();
+        await run;
+
+        earbuds.Sent.Select(x => x.Id).Should().Equal(MsgIds.SD_TOUCH_START, MsgIds.SD_TOUCH_STOP, MsgIds.SD_TOUCH_STOP);
+        earbuds.Sent[^1].Payload.Should().Equal(0);
+    }
+
+    [Test]
+    public async Task RingingSpeakerTest_WaitsUntilTheEarbudsAreTakenOut_AndStops()
+    {
+        var earbuds = new Earbuds(Models.Buds2);
+        var speaker = earbuds.Item("Speaker");
+        earbuds.SendStatus();
+
+        var run = earbuds.ViewModel.RetryAsync(speaker);
+        await earbuds.Advance(5);
+        earbuds.Sent.Should().BeEmpty("the sound is too loud for the ears");
+
+        earbuds.IsLeftWorn = earbuds.IsRightWorn = false;
+        earbuds.SendStatus();
+        earbuds.Sent.Should().BeEmpty();
+        speaker.Prompt!.Answers.Single().Command.Execute(null);
+        speaker.Prompt!.Answers[0].Command.Execute(null);
+        speaker.Prompt!.Answers[1].Command.Execute(null);
+        await run;
+
+        speaker.Description.Should().Be("Left: Pass, Right: Fail");
+        earbuds.Sent.Select(x => (x.Id, Convert.ToHexString(x.Payload))).Should().Equal(
+            (MsgIds.FIND_MY_EARBUDS_START, ""),
+            (MsgIds.MUTE_EARBUD, "0001"),
+            (MsgIds.MUTE_EARBUD, "0100"),
+            (MsgIds.MUTE_EARBUD, "0000"),
+            (MsgIds.FIND_MY_EARBUDS_STOP, ""));
+    }
+
+    [Test]
     public async Task SingleEarbud_IsReportedAsDisconnected()
     {
         var earbuds = new Earbuds { HasRight = false };
@@ -307,8 +409,16 @@ public class SelfDiagnosisTests
     private static SppMessage Cycles(int left, int right, Models model = Models.Buds4Pro)
     {
         var payload = new byte[16];
-        BinaryPrimitives.WriteInt64BigEndian(payload, left * 10000L);
-        BinaryPrimitives.WriteInt64BigEndian(payload.AsSpan(8), right * 10000L);
+        if (model == Models.BudsCore)
+        {
+            BinaryPrimitives.WriteInt64LittleEndian(payload, left * 10000L);
+            BinaryPrimitives.WriteInt64LittleEndian(payload.AsSpan(8), right * 10000L);
+        }
+        else
+        {
+            BinaryPrimitives.WriteInt64BigEndian(payload, left * 10000L);
+            BinaryPrimitives.WriteInt64BigEndian(payload.AsSpan(8), right * 10000L);
+        }
         return Message(MsgIds.SOC_BATTERY_CYCLE, payload, model);
     }
 
@@ -318,9 +428,13 @@ public class SelfDiagnosisTests
     private class Earbuds
     {
         private readonly ManualTimeProvider _time = new();
+        private readonly Models _model;
 
         public Earbuds(Models model = Models.Buds4Pro, TemperatureUnits unit = TemperatureUnits.Celsius)
         {
+            _model = model;
+            // Healthy Buds3 and later don't fill in most values
+            SelfTestResult = DeviceSpecHelper.FindByModel(model)!.Supports(Features.SelfDiagnosis) ? 0x7FE004 : 0;
             ViewModel = new SelfDiagnosisDialogViewModel(DeviceSpecHelper.FindByModel(model)!, null, OnSent, () => IsConnected, _time)
             {
                 TemperatureUnit = unit
@@ -335,7 +449,9 @@ public class SelfDiagnosisTests
         public bool IsSilent { get; init; }
         public bool IsFrozen { get; set; }
         public bool HasRight { get; init; } = true;
-        public bool IsRightWorn { get; init; } = true;
+        public bool IsLeftWorn { get; set; } = true;
+        public bool IsRightWorn { get; set; } = true;
+        public int SelfTestResult { get; init; }
         public bool IsRightLoose { get; init; }
         public bool PinchesRight { get; init; } = true;
         public bool SendsPartialData { get; init; }
@@ -360,6 +476,11 @@ public class SelfDiagnosisTests
             for (var i = 0; i < 200 && !run.IsCompleted; i++)
             {
                 await Advance(1);
+                if (ViewModel.CurrentItem is { Title: "Speaker", Prompt.Answers.Count: 0 })
+                {
+                    IsLeftWorn = IsRightWorn = false;
+                    SendStatus();
+                }
                 if (ViewModel.CurrentItem is not { Prompt: { Answers.Count: > 0 } prompt } item)
                     continue;
 
@@ -373,11 +494,12 @@ public class SelfDiagnosisTests
 
         private void Receive(BaseMessageDecoder decoder) => ViewModel.OnMessageDecoded(decoder);
 
-        private void SendStatus()
+        public void SendStatus()
         {
+            var left = IsLeftWorn ? PlacementStates.Wearing : PlacementStates.Idle;
             var right = !HasRight ? PlacementStates.Disconnected : IsRightWorn ? PlacementStates.Wearing : PlacementStates.Idle;
             Receive(new StatusUpdateDecoder(Message(MsgIds.STATUS_UPDATED,
-                [1, 80, (byte)(HasRight ? 80 : 0), 1, 1, (byte)((int)PlacementStates.Wearing << 4 | (int)right), 50, 0, 0])));
+                [1, 80, (byte)(HasRight ? 80 : 0), 1, 1, (byte)((int)left << 4 | (int)right), 50, 0, 0])));
         }
 
         private Task OnSent(SppMessage message)
@@ -393,7 +515,7 @@ public class SelfDiagnosisTests
             switch (message.Id)
             {
                 case MsgIds.SOC_BATTERY_CYCLE:
-                    Receive(new SocBatteryCycleDecoder(Cycles(128, RightCycles)));
+                    Receive(new SocBatteryCycleDecoder(Cycles(128, RightCycles, _model)));
                     break;
                 case MsgIds.DEBUG_GET_ALL_DATA:
                     if (SendsPartialData)
@@ -401,14 +523,25 @@ public class SelfDiagnosisTests
                     Receive(new DebugGetAllDataDecoder(AllData(LeftTemperature, RightTemperature)));
                     break;
                 case MsgIds.SELF_TEST:
-                    // Sent by healthy Buds4 Pro
-                    Receive(new SelfTestDecoder(Message(MsgIds.SELF_TEST, [0x04, 0xE0, 0x7F, 0x00])));
+                    Receive(new SelfTestDecoder(Message(MsgIds.SELF_TEST, BitConverter.GetBytes(SelfTestResult))));
                     break;
                 case MsgIds.CHECK_THE_FIT_OF_EARBUDS when message.Payload is [1] && ViewModel.CurrentItem is { } item:
                     _ = Later(3, () => item == ViewModel.CurrentItem, () => Receive(new FitTestDecoder(Message(MsgIds.CHECK_THE_FIT_OF_EARBUDS_RESULT, [1, (byte)(IsRightLoose ? 0 : 1)]))));
                     break;
                 case MsgIds.SELF_DIAGNOSTICS:
                     Answer(message.Payload);
+                    break;
+                case MsgIds.SD_TOUCH_START:
+                    Receive(new SelfDiagnosticsTouchDecoder(Message(MsgIds.TOUCH_ON_BUDS, [message.Payload[0], 0xFE, 0], _model)));
+                    break;
+                case MsgIds.SD_SPEAKER_START:
+                    Receive(new SelfDiagnosticsSpeakerDecoder(Message(MsgIds.SD_SPEAKER_RES, message.Payload, _model)));
+                    break;
+                case MsgIds.SD_CABLE_CHARGING:
+                    Receive(new SelfDiagnosticsWiredChargingDecoder(Message(MsgIds.SD_CABLE_CHARGING, [ChargingResult], _model)));
+                    break;
+                case MsgIds.SD_WIRELESS_CHARGING:
+                    Receive(new SelfDiagnosticsWirelessChargingDecoder(Message(MsgIds.SD_WIRELESS_CHARGING, [ChargingResult], _model)));
                     break;
             }
             return Task.CompletedTask;

@@ -37,7 +37,8 @@ public class BudsCoreDeviceSpec : IDeviceSpec
         { Features.DeviceColor, null },
         { Features.Rename, null },
         { Features.SmartThingsFind, null },
-        { Features.UsageReport, null }
+        { Features.UsageReport, null },
+        { Features.SelfDiagnosisLegacy, null }
     };
         
     public Models Device => Models.BudsCore;

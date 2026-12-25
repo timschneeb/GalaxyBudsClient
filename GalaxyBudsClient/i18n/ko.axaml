@@ -326,6 +326,7 @@
     <sys:String x:Key="selfdiag_temperature">온도</sys:String>
     <sys:String x:Key="selfdiag_accelerometer">가속도 센서</sys:String>
     <sys:String x:Key="selfdiag_version">버전과 주소</sys:String>
+    <sys:String x:Key="selfdiag_sensors">센서</sys:String>
     <sys:String x:Key="selfdiag_wearing">착용 감지</sys:String>
     <sys:String x:Key="selfdiag_fit">이어팁 밀착</sys:String>
     <sys:String x:Key="selfdiag_pinch">핀치</sys:String>
@@ -348,6 +349,7 @@
     <sys:String x:Key="selfdiag_battery_bad">충전 횟수가 {0}회를 넘어 교체를 권장해요.</sys:String>
     <sys:String x:Key="selfdiag_version_pass">통과: 버전과 블루투스 주소를 모두 읽었어요.</sys:String>
     <sys:String x:Key="selfdiag_version_fail">실패: 버전이나 블루투스 주소를 읽지 못했어요.</sys:String>
+    <sys:String x:Key="selfdiag_sensors_pass">통과: 모든 센서가 정상이에요.</sys:String>
 
     <sys:String x:Key="selfdiag_wearing_title">양쪽 버즈를 귀에 껴 주세요</sys:String>
     <sys:String x:Key="selfdiag_wearing_hint">감지되면 바로 다음으로 넘어가요.</sys:String>
@@ -379,6 +381,11 @@
     <sys:String x:Key="selfdiag_speaker_left">왼쪽에서 소리가 들리나요?</sys:String>
     <sys:String x:Key="selfdiag_speaker_right">오른쪽에서 소리가 들리나요?</sys:String>
     <sys:String x:Key="selfdiag_speaker_hint">버즈가 직접 시험 소리를 내요.</sys:String>
+    <sys:String x:Key="selfdiag_take_out_title">양쪽 버즈를 귀에서 빼 주세요</sys:String>
+    <sys:String x:Key="selfdiag_take_out_hint">다음에 나는 소리가 커요.</sys:String>
+    <sys:String x:Key="selfdiag_ring_title">양쪽 버즈를 앞에 놓아 주세요</sys:String>
+    <sys:String x:Key="selfdiag_ring_hint">케이스에 넣거나 귀에 끼지 마세요.</sys:String>
+    <sys:String x:Key="selfdiag_ringing_hint">귀에 끼지 말고 들어 주세요.</sys:String>
     <sys:String x:Key="selfdiag_playing">소리 내는 중</sys:String>
     <sys:String x:Key="selfdiag_waiting_for_answer">답을 기다리는 중</sys:String>
     <sys:String x:Key="selfdiag_heard">들림</sys:String>
@@ -398,6 +405,7 @@
     <sys:String x:Key="selfdiag_charging_title">충전 상태를 확인하고 있어요</sys:String>
     <sys:String x:Key="selfdiag_charging_hint">최대 9초쯤 걸려요. 버즈를 꺼내지 마세요.</sys:String>
     <sys:String x:Key="selfdiag_charging_pass">통과: 정상으로 충전돼요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_battery">실패: 배터리를 교체해야 해요.</sys:String>
     <sys:String x:Key="selfdiag_charging_not_in_case">실패: 버즈가 케이스에 들어 있지 않아요.</sys:String>
     <sys:String x:Key="selfdiag_charging_no_cable">실패: 케이블에서 전원이 들어오지 않아요. 다른 케이블로 다시 해 보세요.</sys:String>
     <sys:String x:Key="selfdiag_charging_no_pad">실패: 충전 패드에서 전원이 들어오지 않아요. 케이스 위치를 옮겨 보세요.</sys:String>

@@ -11,7 +11,6 @@ using GalaxyBudsClient.Interface.Dialogs;
 using GalaxyBudsClient.Interface.Services;
 using GalaxyBudsClient.Interface.ViewModels.Pages;
 using GalaxyBudsClient.Message;
-using GalaxyBudsClient.Model.Specifications;
 using GalaxyBudsClient.Platform;
 using GalaxyBudsClient.Utils.Extensions;
 
@@ -119,10 +118,7 @@ public partial class SystemPage : BasePage<SystemPageViewModel>
         if (!await Utils.Interface.Dialogs.RequireFullVersion())
             return;
         
-        if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.SelfDiagnosis))
-            await new SelfDiagnosisDialog().ExecuteAsync();
-        else
-            await new SelfTestDialog().ExecuteTestAsync();
+        await new SelfDiagnosisDialog().ExecuteAsync();
     }
 
     private async void OnSpatialSensorTestClicked(object? sender, RoutedEventArgs e)

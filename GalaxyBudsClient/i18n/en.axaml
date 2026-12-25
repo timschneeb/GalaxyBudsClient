@@ -312,6 +312,7 @@ If the official Samsung Wearable app is active alongside this app, connection is
     <sys:String x:Key="selfdiag_temperature">Temperature</sys:String>
     <sys:String x:Key="selfdiag_accelerometer">Accelerometer</sys:String>
     <sys:String x:Key="selfdiag_version">Version and address</sys:String>
+    <sys:String x:Key="selfdiag_sensors">Sensors</sys:String>
     <sys:String x:Key="selfdiag_wearing">Wear detection</sys:String>
     <sys:String x:Key="selfdiag_fit">Ear tip fit</sys:String>
     <sys:String x:Key="selfdiag_pinch">Pinch</sys:String>
@@ -334,6 +335,7 @@ If the official Samsung Wearable app is active alongside this app, connection is
     <sys:String x:Key="selfdiag_battery_bad">Replacement is recommended after {0} cycles.</sys:String>
     <sys:String x:Key="selfdiag_version_pass">Pass: version and Bluetooth addresses were read</sys:String>
     <sys:String x:Key="selfdiag_version_fail">Fail: version or Bluetooth addresses are missing</sys:String>
+    <sys:String x:Key="selfdiag_sensors_pass">Pass: all sensor checks are fine</sys:String>
 
     <sys:String x:Key="selfdiag_wearing_title">Put both earbuds in your ears</sys:String>
     <sys:String x:Key="selfdiag_wearing_hint">The test continues once they are detected.</sys:String>
@@ -365,6 +367,11 @@ If the official Samsung Wearable app is active alongside this app, connection is
     <sys:String x:Key="selfdiag_speaker_left">Can you hear the left earbud?</sys:String>
     <sys:String x:Key="selfdiag_speaker_right">Can you hear the right earbud?</sys:String>
     <sys:String x:Key="selfdiag_speaker_hint">The earbud plays the test sound itself.</sys:String>
+    <sys:String x:Key="selfdiag_take_out_title">Take both earbuds out of your ears</sys:String>
+    <sys:String x:Key="selfdiag_take_out_hint">The next sound is loud.</sys:String>
+    <sys:String x:Key="selfdiag_ring_title">Lay both earbuds in front of you</sys:String>
+    <sys:String x:Key="selfdiag_ring_hint">Don't put them in the case or in your ears.</sys:String>
+    <sys:String x:Key="selfdiag_ringing_hint">Leave the earbuds out of your ears.</sys:String>
     <sys:String x:Key="selfdiag_playing">Playing</sys:String>
     <sys:String x:Key="selfdiag_waiting_for_answer">Waiting for answer</sys:String>
     <sys:String x:Key="selfdiag_heard">Heard</sys:String>
@@ -384,6 +391,7 @@ If the official Samsung Wearable app is active alongside this app, connection is
     <sys:String x:Key="selfdiag_charging_title">Checking the charging status</sys:String>
     <sys:String x:Key="selfdiag_charging_hint">Takes up to 9 seconds. Keep them in the case.</sys:String>
     <sys:String x:Key="selfdiag_charging_pass">Pass: charging normally</sys:String>
+    <sys:String x:Key="selfdiag_charging_battery">Fail: the battery is worn out</sys:String>
     <sys:String x:Key="selfdiag_charging_not_in_case">Fail: the earbuds are not in the case</sys:String>
     <sys:String x:Key="selfdiag_charging_no_cable">Fail: no power from the cable. Try again with another cable.</sys:String>
     <sys:String x:Key="selfdiag_charging_no_pad">Fail: no power from the pad. Move the case and try again.</sys:String>
