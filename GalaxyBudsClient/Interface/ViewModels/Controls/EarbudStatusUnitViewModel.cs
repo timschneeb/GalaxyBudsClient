@@ -85,19 +85,26 @@ public partial class EarbudStatusUnitViewModel : ViewModelBase
         
     private void OnGetAllDataResponse(object? sender, DebugGetAllDataDecoder e)
     {
-        Dispatcher.UIThread.Post(() =>
+        Dispatcher.UIThread.Post(() => UpdateMeasurements(e));
+    }
+
+    internal void UpdateMeasurements(DebugGetAllDataDecoder e)
+    {
+        var useF = Settings.Data.TemperatureUnit == TemperatureUnits.Fahrenheit;
+
+        // The earbuds answer several times and send 0 for each side that isn't ready yet.
+        // Keep the last values of that side until the complete response arrives.
+        if (e.LeftThermistor != 0)
         {
-            // Buds2 Pro seem to send 0 for all values sometimes. Ignore those updates.
-            if(e is { LeftThermistor: <= 0, RightThermistor: <= 0 })
-                return;
-            
-            var useF = Settings.Data.TemperatureUnit == TemperatureUnits.Fahrenheit;
             LeftVoltage = e.LeftAdcVCell;
-            RightVoltage = e.RightAdcVCell;
             LeftCurrent = e.LeftAdcCurrent;
-            RightCurrent = e.RightAdcCurrent;
             LeftTemperature = useF ? 9.0 / 5.0 * e.LeftThermistor + 32 : e.LeftThermistor;
-            RightTemperature = useF ? 9.0 / 5.0 * e.RightThermistor + 32 :  e.RightThermistor;
-        });
+        }
+        if (e.RightThermistor != 0)
+        {
+            RightVoltage = e.RightAdcVCell;
+            RightCurrent = e.RightAdcCurrent;
+            RightTemperature = useF ? 9.0 / 5.0 * e.RightThermistor + 32 : e.RightThermistor;
+        }
     }
 }

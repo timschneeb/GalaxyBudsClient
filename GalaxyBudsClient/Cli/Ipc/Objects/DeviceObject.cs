@@ -228,10 +228,17 @@ public sealed class DeviceObject : BaseObjectWithProperties<DeviceProperties>, I
 
     private void OnGetAllDataResponse(object? sender, DebugGetAllDataDecoder decoder)
     {
-        Set(nameof(DeviceProperties._VoltageLeft), decoder.LeftAdcVCell);
-        Set(nameof(DeviceProperties._VoltageRight), decoder.RightAdcVCell);
-        Set(nameof(DeviceProperties._ThermistorLeftCelsius), decoder.LeftThermistor);
-        Set(nameof(DeviceProperties._ThermistorRightCelsius), decoder.RightThermistor);
+        // Partial responses contain 0 for the missing side
+        if (decoder.LeftThermistor != 0)
+        {
+            Set(nameof(DeviceProperties._VoltageLeft), decoder.LeftAdcVCell);
+            Set(nameof(DeviceProperties._ThermistorLeftCelsius), decoder.LeftThermistor);
+        }
+        if (decoder.RightThermistor != 0)
+        {
+            Set(nameof(DeviceProperties._VoltageRight), decoder.RightAdcVCell);
+            Set(nameof(DeviceProperties._ThermistorRightCelsius), decoder.RightThermistor);
+        }
         Set(nameof(DeviceProperties._FirmwareVersion), decoder.SoftwareVersion ?? "null");
         Set(nameof(DeviceProperties._HardwareVersion), decoder.HardwareVersion ?? "null");
     }
