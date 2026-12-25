@@ -204,7 +204,7 @@ public partial class SelfDiagnosisDialogViewModel : ViewModelBase
             side => side == Devices.L ? !response.IsLeftBatteryBad : !response.IsRightBatteryBad,
             side => string.Format(Strings.SelfdiagCycles, side == Devices.L ? response.LeftCycles : response.RightCycles));
         return response.IsLeftBatteryBad || response.IsRightBatteryBad
-            ? result with { Description = $"{result.Description}. {string.Format(Strings.SelfdiagBatteryBad, SocBatteryCycleDecoder.MaximumCycles)}" }
+            ? result with { Description = $"{result.Description}. {string.Format(Strings.SelfdiagBatteryBad, response.MaximumCycles)}" }
             : result;
     }
 

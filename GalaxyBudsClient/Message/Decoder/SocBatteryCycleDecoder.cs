@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Linq;
 using GalaxyBudsClient.Generated.Model.Attributes;
+using GalaxyBudsClient.Model.Constants;
 
 namespace GalaxyBudsClient.Message.Decoder;
 
@@ -11,9 +12,10 @@ public class SocBatteryCycleDecoder : BaseMessageDecoder
     public long RightCycles { get; }
     
     /// <summary>
-    /// The earbuds recommend a replacement above this number in their own battery test
+    /// Samsung recommends to check or replace the battery from here on: the official app does it for Buds+,
+    /// later models have their own battery test in the firmware.
     /// </summary>
-    public const int MaximumCycles = 400;
+    public int MaximumCycles => TargetModel == Models.BudsPlus ? 150 : 400;
 
     public bool IsLeftBatteryBad { get; }
     public bool IsRightBatteryBad { get; }
@@ -23,7 +25,7 @@ public class SocBatteryCycleDecoder : BaseMessageDecoder
         LeftCycles = BitConverter.ToInt64(msg.Payload.Take(8).Reverse().ToArray()) / 10000;
         RightCycles = BitConverter.ToInt64(msg.Payload.TakeLast(8).Reverse().ToArray()) / 10000;
         
-        IsLeftBatteryBad = LeftCycles > MaximumCycles;
-        IsRightBatteryBad = RightCycles > MaximumCycles;
+        IsLeftBatteryBad = LeftCycles >= MaximumCycles;
+        IsRightBatteryBad = RightCycles >= MaximumCycles;
     }
 }

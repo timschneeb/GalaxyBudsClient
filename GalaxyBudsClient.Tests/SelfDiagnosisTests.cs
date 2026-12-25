@@ -40,11 +40,13 @@ public class SelfDiagnosisTests
         decoder.Side.Should().Be(side);
     }
 
-    [TestCase(400, false)]
-    [TestCase(401, true)]
-    public void BatteryCycles_UseTheLimitOfTheFirmware(int cycles, bool isBad)
+    [TestCase(Models.Buds4Pro, 399, false)]
+    [TestCase(Models.Buds4Pro, 400, true)]
+    [TestCase(Models.BudsPlus, 149, false)]
+    [TestCase(Models.BudsPlus, 150, true)]
+    public void BatteryCycles_UseTheLimitOfTheModel(Models model, int cycles, bool isBad)
     {
-        var decoder = new SocBatteryCycleDecoder(Cycles(12, cycles));
+        var decoder = new SocBatteryCycleDecoder(Cycles(12, cycles, model));
 
         decoder.LeftCycles.Should().Be(12);
         decoder.RightCycles.Should().Be(cycles);
@@ -299,14 +301,15 @@ public class SelfDiagnosisTests
         earbuds.Sent.Should().NotContain(x => x.Payload.Length == 4 && x.Payload[3] == 0);
     }
 
-    private static SppMessage Message(MsgIds id, byte[] payload) => new(id, MsgTypes.Response, payload, Models.Buds4Pro);
+    private static SppMessage Message(MsgIds id, byte[] payload, Models model = Models.Buds4Pro) =>
+        new(id, MsgTypes.Response, payload, model);
 
-    private static SppMessage Cycles(int left, int right)
+    private static SppMessage Cycles(int left, int right, Models model = Models.Buds4Pro)
     {
         var payload = new byte[16];
         BinaryPrimitives.WriteInt64BigEndian(payload, left * 10000L);
         BinaryPrimitives.WriteInt64BigEndian(payload.AsSpan(8), right * 10000L);
-        return Message(MsgIds.SOC_BATTERY_CYCLE, payload);
+        return Message(MsgIds.SOC_BATTERY_CYCLE, payload, model);
     }
 
     /// <summary>
