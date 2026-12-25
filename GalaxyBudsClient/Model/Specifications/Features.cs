@@ -64,4 +64,7 @@ public enum Features
     AmbientVoiceBoost,
     AutomaticEarDetection,
     TouchHoldVolume,
+    SelfDiagnosis,
+    SelfDiagnosisLegacy,
+    WirelessCharging,
 }

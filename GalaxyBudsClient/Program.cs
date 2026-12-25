@@ -29,6 +29,10 @@ public static class AsyncErrorHandler
     [SuppressMessage("ReSharper", "UnusedMember.Global")]
     public static void HandleException(Exception exception)
     {
+        // Also called if the caller handles the exception. A cancelled task is not an error.
+        if (exception is OperationCanceledException)
+            return;
+
 #if !DEBUG
         SentrySdk.CaptureException(exception);
 #endif

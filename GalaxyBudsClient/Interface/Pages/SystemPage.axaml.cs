@@ -118,7 +118,7 @@ public partial class SystemPage : BasePage<SystemPageViewModel>
         if (!await Utils.Interface.Dialogs.RequireFullVersion())
             return;
         
-        await new SelfTestDialog().ExecuteTestAsync();
+        await new SelfDiagnosisDialog().ExecuteAsync();
     }
 
     private async void OnSpatialSensorTestClicked(object? sender, RoutedEventArgs e)

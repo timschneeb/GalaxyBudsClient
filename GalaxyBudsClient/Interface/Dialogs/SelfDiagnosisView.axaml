@@ -1,0 +1,193 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:dialogs="clr-namespace:GalaxyBudsClient.Interface.ViewModels.Dialogs"
+             xmlns:ext="clr-namespace:GalaxyBudsClient.Interface.MarkupExtensions"
+             xmlns:i18N="clr-namespace:GalaxyBudsClient.Generated.I18N"
+             xmlns:ic="clr-namespace:FluentIcons.Avalonia.Fluent;assembly=FluentIcons.Avalonia.Fluent"
+             xmlns:ui="using:FluentAvalonia.UI.Controls"
+             Width="344"
+             x:CompileBindings="True"
+             x:DataType="dialogs:SelfDiagnosisDialogViewModel"
+             x:Class="GalaxyBudsClient.Interface.Dialogs.SelfDiagnosisView">
+
+    <UserControl.Styles>
+        <!-- Same look as FATaskDialogCommand -->
+        <Style Selector="TextBlock.Title">
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{DynamicResource TaskDialogCommandTextForeground}" />
+        </Style>
+        <Style Selector="TextBlock.Description">
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+            <Setter Property="Foreground" Value="{DynamicResource TaskDialogCommandDescriptionForeground}" />
+        </Style>
+
+        <Style Selector="Grid.Item">
+            <!-- Leave space for the scroll bar -->
+            <Setter Property="Margin" Value="0,6,10,6" />
+            <Setter Property="MinHeight" Value="38" />
+        </Style>
+        <Style Selector="Grid.Item.Compact">
+            <Setter Property="Margin" Value="0,0,10,0" />
+            <Setter Property="MinHeight" Value="26" />
+        </Style>
+
+        <Style Selector="Grid.Item.Waiting">
+            <Setter Property="Opacity" Value="0.6" />
+        </Style>
+
+        <Style Selector="Border.Earbud">
+            <Setter Property="Height" Value="80" />
+            <Setter Property="Padding" Value="6" />
+            <Setter Property="BorderThickness" Value="2" />
+            <Setter Property="CornerRadius" Value="{DynamicResource OverlayCornerRadius}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CardStrokeColorDefaultBrush}" />
+            <Setter Property="Background" Value="{DynamicResource ControlFillColorDefaultBrush}" />
+        </Style>
+        <Style Selector="Border.Earbud.Active">
+            <Setter Property="BorderBrush" Value="{DynamicResource AccentFillColorDefaultBrush}" />
+        </Style>
+        <Style Selector="Border.Earbud.Done">
+            <Setter Property="BorderBrush" Value="{DynamicResource SystemFillColorSuccessBrush}" />
+        </Style>
+        <Style Selector="Border.Earbud.Dimmed">
+            <Setter Property="Opacity" Value="0.45" />
+        </Style>
+    </UserControl.Styles>
+
+    <StackPanel Spacing="8">
+        <ProgressBar Value="{Binding Progress}" />
+
+        <ItemsControl Name="ItemList" ItemsSource="{Binding Items}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate DataType="dialogs:SelfDiagnosisItemViewModel">
+                    <StackPanel>
+                        <Grid Classes="Item"
+                              Classes.Compact="{Binding IsCompact}"
+                              Classes.Waiting="{Binding State, Converter={x:Static ObjectConverters.Equal}, ConverterParameter={x:Static dialogs:SelfDiagnosisState.Waiting}}"
+                              ColumnDefinitions="Auto,*,Auto">
+                            <Panel Width="20" Height="20" Margin="2,0,14,0">
+                                <ui:FAProgressRing IsVisible="{Binding IsBusy}"
+                                                   IsIndeterminate="True"
+                                                   Width="18" Height="18" />
+                                <ic:SymbolIcon IsVisible="{Binding !IsBusy}"
+                                               Symbol="{Binding Icon}"
+                                               FontSize="18" />
+                            </Panel>
+
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="2">
+                                <TextBlock Classes="Title" Text="{Binding Title}" />
+                                <TextBlock Classes="Description"
+                                           IsVisible="{Binding !IsCompact}"
+                                           Text="{Binding Description}" />
+                            </StackPanel>
+
+                            <TextBlock Grid.Column="2"
+                                       Classes="Description"
+                                       VerticalAlignment="Center"
+                                       IsVisible="{Binding IsCompact}"
+                                       Text="{Binding Summary}" />
+                            <Button Grid.Column="2"
+                                    Margin="12,0,0,0"
+                                    VerticalAlignment="Center"
+                                    Click="OnRetryClicked"
+                                    Content="{ext:Translate {x:Static i18N:Keys.SelfdiagRetry}}">
+                                <Button.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="CanRetry" />
+                                        <Binding Path="!IsCompact" />
+                                    </MultiBinding>
+                                </Button.IsVisible>
+                            </Button>
+                        </Grid>
+
+                        <Border Classes="Card"
+                                Margin="0,4"
+                                Padding="14,10"
+                                IsVisible="{Binding Prompt, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <ContentControl Content="{Binding Prompt}">
+                                <ContentControl.ContentTemplate>
+                                    <DataTemplate DataType="dialogs:SelfDiagnosisPromptViewModel">
+                                        <StackPanel Spacing="10">
+                                            <StackPanel Spacing="2">
+                                                <TextBlock Text="{Binding Title}"
+                                                           FontSize="15"
+                                                           FontWeight="SemiBold"
+                                                           TextAlignment="Center"
+                                                           TextWrapping="Wrap" />
+                                                <TextBlock Classes="Description"
+                                                           Text="{Binding Hint}"
+                                                           TextAlignment="Center" />
+                                            </StackPanel>
+
+                                            <Grid ColumnDefinitions="118,14,118" HorizontalAlignment="Center">
+                                                <StackPanel Grid.Column="0" DataContext="{Binding Left}" Spacing="2">
+                                                    <Border Classes="Earbud"
+                                                            Classes.Active="{Binding IsActive}"
+                                                            Classes.Done="{Binding IsDone}"
+                                                            Classes.Dimmed="{Binding IsDimmed}">
+                                                        <Image Source="{DynamicResource LeftEarbud}" />
+                                                    </Border>
+                                                    <TextBlock Text="{ext:Translate {x:Static i18N:Keys.Left}}"
+                                                               FontSize="13"
+                                                               TextAlignment="Center" />
+                                                    <TextBlock Classes="Description"
+                                                               Text="{Binding Status}"
+                                                               TextAlignment="Center" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="2" DataContext="{Binding Right}" Spacing="2">
+                                                    <Border Classes="Earbud"
+                                                            Classes.Active="{Binding IsActive}"
+                                                            Classes.Done="{Binding IsDone}"
+                                                            Classes.Dimmed="{Binding IsDimmed}">
+                                                        <Image Source="{DynamicResource RightEarbud}" />
+                                                    </Border>
+                                                    <TextBlock Text="{ext:Translate {x:Static i18N:Keys.Right}}"
+                                                               FontSize="13"
+                                                               TextAlignment="Center" />
+                                                    <TextBlock Classes="Description"
+                                                               Text="{Binding Status}"
+                                                               TextAlignment="Center" />
+                                                </StackPanel>
+                                            </Grid>
+
+                                            <Grid ColumnDefinitions="*,Auto"
+                                                  IsVisible="{Binding HasTimer}">
+                                                <ProgressBar Maximum="10"
+                                                             Value="{Binding SecondsLeft}"
+                                                             MinWidth="0"
+                                                             VerticalAlignment="Center" />
+                                                <TextBlock Grid.Column="1"
+                                                           Classes="Description"
+                                                           MinWidth="40"
+                                                           Text="{Binding Timer}"
+                                                           TextAlignment="Right" />
+                                            </Grid>
+
+                                            <ItemsControl ItemsSource="{Binding Answers}"
+                                                          IsVisible="{Binding Answers.Count}">
+                                                <ItemsControl.ItemsPanel>
+                                                    <ItemsPanelTemplate>
+                                                        <UniformGrid Rows="1" ColumnSpacing="8" />
+                                                    </ItemsPanelTemplate>
+                                                </ItemsControl.ItemsPanel>
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate DataType="dialogs:SelfDiagnosisAnswerButton">
+                                                        <Button HorizontalAlignment="Stretch"
+                                                                Classes.accent="{Binding IsPrimary}"
+                                                                Command="{Binding Command}"
+                                                                Content="{Binding Text}" />
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ContentControl.ContentTemplate>
+                            </ContentControl>
+                        </Border>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

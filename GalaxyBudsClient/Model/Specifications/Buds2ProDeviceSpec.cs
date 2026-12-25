@@ -44,7 +44,9 @@ public class Buds2ProDeviceSpec : IDeviceSpec
         { Features.Rename, null },
         { Features.SmartThingsFind, null },
         { Features.AdjustSoundSync, null },
-        { Features.UsageReport, null }
+        { Features.UsageReport, null },
+        { Features.SelfDiagnosisLegacy, null },
+        { Features.WirelessCharging, null }
     };
         
     public Models Device => Models.Buds2Pro;
