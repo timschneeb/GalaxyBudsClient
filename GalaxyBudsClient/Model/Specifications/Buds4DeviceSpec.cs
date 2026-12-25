@@ -47,7 +47,9 @@ public class Buds4DeviceSpec : IDeviceSpec
         { Features.SmartThingsFind, null },
         { Features.UsageReport, null },
         { Features.AdjustSoundSync, null },
-        { Features.HotCommandLanguageUpdate, new FeatureRule(2) }
+        { Features.HotCommandLanguageUpdate, new FeatureRule(2) },
+        { Features.SelfDiagnosis, null },
+        { Features.WirelessCharging, null }
     };
 
     public Models Device => Models.Buds4;

@@ -26,7 +26,8 @@ public class BudsOnDeviceSpec : IDeviceSpec
         { Features.HotCommandLanguageUpdate, null },
         { Features.FmgRingWhileWearing, null },
         { Features.DebugSku, null },
-        { Features.AdjustSoundSync, null }
+        { Features.AdjustSoundSync, null },
+        { Features.SelfDiagnosis, null }
     };
 
     public Models Device => Models.BudsOn;
