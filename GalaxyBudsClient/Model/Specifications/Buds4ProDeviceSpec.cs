@@ -54,7 +54,9 @@ public class Buds4ProDeviceSpec : IDeviceSpec
         { Features.AdjustSoundSync, null },
         { Features.LoudSoundReduction, null },
         { Features.VoiceCommands, null },
-        { Features.HotCommandLanguageUpdate, new FeatureRule(2) }
+        { Features.HotCommandLanguageUpdate, new FeatureRule(2) },
+        { Features.SelfDiagnosis, null },
+        { Features.WirelessCharging, null }
     };
         
     public Models Device => Models.Buds4Pro;

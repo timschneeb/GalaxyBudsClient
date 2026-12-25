@@ -319,8 +319,91 @@
 
     <sys:String x:Key="selftest_pass">통과</sys:String>
     <sys:String x:Key="selftest_fail">실패</sys:String>
-    <sys:String x:Key="selftest_pass_long">모든 진단를 통과했어요.</sys:String>
+    <sys:String x:Key="selftest_pass_long">모든 진단을 통과했어요.</sys:String>
     <sys:String x:Key="selftest_fail_long">하나 이상의 진단이 실패했어요.</sys:String>
+
+    <sys:String x:Key="selfdiag_battery">배터리 수명</sys:String>
+    <sys:String x:Key="selfdiag_temperature">온도</sys:String>
+    <sys:String x:Key="selfdiag_accelerometer">가속도 센서</sys:String>
+    <sys:String x:Key="selfdiag_version">버전과 주소</sys:String>
+    <sys:String x:Key="selfdiag_wearing">착용 감지</sys:String>
+    <sys:String x:Key="selfdiag_fit">이어팁 밀착</sys:String>
+    <sys:String x:Key="selfdiag_pinch">핀치</sys:String>
+    <sys:String x:Key="selfdiag_touch">터치</sys:String>
+    <sys:String x:Key="selfdiag_speaker">스피커</sys:String>
+    <sys:String x:Key="selfdiag_wired_charging">유선 충전</sys:String>
+    <sys:String x:Key="selfdiag_wireless_charging">무선 충전</sys:String>
+
+    <sys:String x:Key="selfdiag_incomplete">검사한 항목은 정상이에요.</sys:String>
+    <sys:String x:Key="selfdiag_checking">확인 중</sys:String>
+    <sys:String x:Key="selfdiag_in_progress">검사 중</sys:String>
+    <sys:String x:Key="selfdiag_skip">건너뛰기</sys:String>
+    <sys:String x:Key="selfdiag_skipped">건너뜀</sys:String>
+    <sys:String x:Key="selfdiag_skipped_disconnected">건너뜀: 버즈 연결이 끊겼어요.</sys:String>
+    <sys:String x:Key="selfdiag_skipped_not_worn">건너뜀: 양쪽 버즈를 모두 착용해야 해요.</sys:String>
+    <sys:String x:Key="selfdiag_no_response">응답이 없어요. 버즈를 케이스에 넣고 뚜껑을 10초쯤 닫았다가 다시 해 보세요.</sys:String>
+    <sys:String x:Key="selfdiag_retry">다시</sys:String>
+    <sys:String x:Key="selfdiag_retry_failed">문제 항목만 다시</sys:String>
+    <sys:String x:Key="selfdiag_cycles">{0}회</sys:String>
+    <sys:String x:Key="selfdiag_battery_bad">충전 횟수가 {0}회를 넘어 교체를 권장해요.</sys:String>
+    <sys:String x:Key="selfdiag_version_pass">통과: 버전과 블루투스 주소를 모두 읽었어요.</sys:String>
+    <sys:String x:Key="selfdiag_version_fail">실패: 버전이나 블루투스 주소를 읽지 못했어요.</sys:String>
+
+    <sys:String x:Key="selfdiag_wearing_title">양쪽 버즈를 귀에 껴 주세요</sys:String>
+    <sys:String x:Key="selfdiag_wearing_hint">감지되면 바로 다음으로 넘어가요.</sys:String>
+    <sys:String x:Key="selfdiag_worn">착용 중</sys:String>
+    <sys:String x:Key="selfdiag_not_worn">착용하지 않음</sys:String>
+    <sys:String x:Key="selfdiag_fit_ready_title">양쪽 버즈가 편하게 자리잡도록 맞춰 주세요</sys:String>
+    <sys:String x:Key="selfdiag_fit_ready_hint">그다음 시작을 눌러 주세요. 짧은 소리가 나요.</sys:String>
+    <sys:String x:Key="selfdiag_fit_title">이어팁이 잘 맞는지 확인하고 있어요</sys:String>
+    <sys:String x:Key="selfdiag_fit_hint">소리가 끝날 때까지 가만히 있어 주세요.</sys:String>
+    <sys:String x:Key="selfdiag_fit_bad">버즈를 고쳐 끼거나 다른 크기의 이어팁을 써 보세요.</sys:String>
+
+    <sys:String x:Key="selfdiag_pinch_left">왼쪽 기둥을 꼬집어 주세요</sys:String>
+    <sys:String x:Key="selfdiag_pinch_right">오른쪽 기둥을 꼬집어 주세요</sys:String>
+    <sys:String x:Key="selfdiag_touch_left">왼쪽 버즈를 터치해 주세요</sys:String>
+    <sys:String x:Key="selfdiag_touch_right">오른쪽 버즈를 터치해 주세요</sys:String>
+    <sys:String x:Key="selfdiag_touch_hint">한 번만 하면 돼요. 음악은 멈추지 않아요.</sys:String>
+    <sys:String x:Key="selfdiag_no_signal_left">왼쪽에서 신호가 오지 않았어요</sys:String>
+    <sys:String x:Key="selfdiag_no_signal_right">오른쪽에서 신호가 오지 않았어요</sys:String>
+    <sys:String x:Key="selfdiag_no_signal_hint">다시 해 보고, 그래도 안 되면 알려 주세요.</sys:String>
+    <sys:String x:Key="selfdiag_no_signal">신호 없음</sys:String>
+    <sys:String x:Key="selfdiag_waiting">기다리는 중</sys:String>
+    <sys:String x:Key="selfdiag_up_next">다음 차례</sys:String>
+    <sys:String x:Key="selfdiag_detected">인식됨</sys:String>
+    <sys:String x:Key="selfdiag_not_detected">인식되지 않음</sys:String>
+    <sys:String x:Key="selfdiag_not_detected_button">인식되지 않아요</sys:String>
+    <sys:String x:Key="selfdiag_try_again">다시 시도</sys:String>
+    <sys:String x:Key="selfdiag_seconds_left">{0}초</sys:String>
+
+    <sys:String x:Key="selfdiag_speaker_left">왼쪽에서 소리가 들리나요?</sys:String>
+    <sys:String x:Key="selfdiag_speaker_right">오른쪽에서 소리가 들리나요?</sys:String>
+    <sys:String x:Key="selfdiag_speaker_hint">버즈가 직접 시험 소리를 내요.</sys:String>
+    <sys:String x:Key="selfdiag_playing">소리 내는 중</sys:String>
+    <sys:String x:Key="selfdiag_waiting_for_answer">답을 기다리는 중</sys:String>
+    <sys:String x:Key="selfdiag_heard">들림</sys:String>
+    <sys:String x:Key="selfdiag_not_heard">안 들림</sys:String>
+    <sys:String x:Key="selfdiag_yes">들려요</sys:String>
+    <sys:String x:Key="selfdiag_no">안 들려요</sys:String>
+    <sys:String x:Key="selfdiag_play_again">다시 재생</sys:String>
+
+    <sys:String x:Key="selfdiag_wired_title">케이스에 넣고 케이블을 꽂아 주세요</sys:String>
+    <sys:String x:Key="selfdiag_wired_hint">연결이 끊기지 않게 뚜껑은 열어 두세요.</sys:String>
+    <sys:String x:Key="selfdiag_wireless_title">케이블을 빼고 충전 패드에 올려 주세요</sys:String>
+    <sys:String x:Key="selfdiag_wireless_hint">패드가 없으면 건너뛰어도 돼요.</sys:String>
+    <sys:String x:Key="selfdiag_put_in_case">케이스에 넣기</sys:String>
+    <sys:String x:Key="selfdiag_keep_in_case">케이스에 넣은 채로</sys:String>
+    <sys:String x:Key="selfdiag_start">시작</sys:String>
+    <sys:String x:Key="selfdiag_ready">준비됐어요</sys:String>
+    <sys:String x:Key="selfdiag_charging_title">충전 상태를 확인하고 있어요</sys:String>
+    <sys:String x:Key="selfdiag_charging_hint">최대 9초쯤 걸려요. 버즈를 꺼내지 마세요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_pass">통과: 정상으로 충전돼요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_not_in_case">실패: 버즈가 케이스에 들어 있지 않아요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_no_cable">실패: 케이블에서 전원이 들어오지 않아요. 다른 케이블로 다시 해 보세요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_no_pad">실패: 충전 패드에서 전원이 들어오지 않아요. 케이스 위치를 옮겨 보세요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_too_hot">실패: 너무 뜨거워 충전할 수 없어요. 식힌 뒤 다시 해 보세요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_too_cold">실패: 너무 차가워 충전할 수 없어요. 따뜻한 곳에서 다시 해 보세요.</sys:String>
+    <sys:String x:Key="selfdiag_charging_fault">실패: 케이스가 버즈를 충전하지 못해요.</sys:String>
 
     <sys:String x:Key="coredump_header">데이터 덤프 중...</sys:String>
     <sys:String x:Key="coredump_dl_progress_prepare">다운로드 준비 중...</sys:String>

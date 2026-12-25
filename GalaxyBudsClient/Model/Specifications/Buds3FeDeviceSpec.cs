@@ -40,7 +40,8 @@ public class Buds3FeDeviceSpec : IDeviceSpec
         { Features.Rename, null },
         { Features.SmartThingsFind, null },
         { Features.AdjustSoundSync, null },
-        { Features.UsageReport, null }
+        { Features.UsageReport, null },
+        { Features.SelfDiagnosis, null }
     };
         
     public Models Device => Models.Buds3Fe;

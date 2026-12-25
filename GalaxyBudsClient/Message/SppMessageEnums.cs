@@ -261,7 +261,7 @@ public enum MsgIds
     UNKNOWN_231 = 231,
     UNKNOWN_232 = 232,
     SD_SPEAKER_RES = 233,
-    SD_MIC_RES = 234,
+    SELF_DIAGNOSTICS = 234, /* prior: SD_MIC_RES */
     UNKNOWN_235 = 235,
     UNKNOWN_236 = 236,
     UNKNOWN_237 = 237,
@@ -283,6 +283,25 @@ public enum MsgIds
     UNKNOWN_253 = 253,
     SD_TOUCH_RES = 254,
     SET_TOUCH_TYPE = 255
+}
+
+/// <summary>
+/// Commands inside <see cref="MsgIds.SELF_DIAGNOSTICS"/>, used by Buds3 and later.
+/// </summary>
+public enum SelfDiagnosticsCommands : ushort
+{
+    BatteryStatus = 0x0100,
+    WirelessCharging = 0x0101,
+    WiredCharging = 0x0102,
+    PinchStart = 0x0300,
+    PinchDetected = 0x0301,
+    TouchStart = 0x0305, // Buds On
+    TouchDetected = 0x0306, // Buds On
+    // 0x0302 and 0x0307 should stop the pinch and touch test, but the firmware starts it again.
+    // It stops by itself 10 seconds after the last start.
+    SpeakerStart = 0x0400,
+    SpeakerFinished = 0x0401,
+    SpeakerStop = 0x0402
 }
 
 public enum MsgConstants

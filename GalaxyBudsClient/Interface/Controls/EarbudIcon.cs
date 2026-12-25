@@ -91,7 +91,9 @@ public class EarbudIcon : Image
             : deviceColor;
     }
 
-    private void UpdateEarbudIcons()
+    private void UpdateEarbudIcons() => Source = GetImage(Side);
+
+    public static IImage? GetImage(Devices side)
     {
         var device = BluetoothImpl.Instance.Device.Current;
         var color = ResolveColor(Settings.Data.ColorOverride,
@@ -104,8 +106,7 @@ public class EarbudIcon : Image
 
             try
             {
-                Source = new Bitmap(AssetLoader.Open(GetUri((int)Side)));
-                return;
+                return new Bitmap(AssetLoader.Open(GetUri((int)side)));
             }
             catch (FileNotFoundException ex)
             {
@@ -115,7 +116,7 @@ public class EarbudIcon : Image
         }
 
         var type = BluetoothImpl.Instance.DeviceSpec.IconResourceKey;
-        Source = Application.Current?.FindResource($"{(Side == Devices.L ? "Left" : "Right")}{type}Connected") as IImage;
+        return Application.Current?.FindResource($"{(side == Devices.L ? "Left" : "Right")}{type}Connected") as IImage;
     }
     
     private void OnStatusUpdated(object? sender, IBasicStatusUpdate e)
