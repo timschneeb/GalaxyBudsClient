@@ -8,6 +8,8 @@ on:
 jobs:
   generate-translation-report:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the updated translation reports
 
     steps:
       - name: Checkout

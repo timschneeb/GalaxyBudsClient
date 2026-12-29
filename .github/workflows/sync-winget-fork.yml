@@ -5,6 +5,9 @@ on:
     - cron: '0 0 * * 0'
   workflow_dispatch:
 
+# The sync only uses WINGET_TOKEN
+permissions: {}
+
 jobs:
   sync:
     runs-on: ubuntu-latest
