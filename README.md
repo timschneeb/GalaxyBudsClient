@@ -140,6 +140,8 @@ You can find auto-generated progress reports for existing translations [here](ht
 
 If you want to contribute your own code, you can simply submit a plain pull request explaining you changes. For larger and complex contributions it would be nice if you could open an issue (or message me via Telegram [@thepbone](https://t.me/thepbone)) before starting to work on it.
 
+If you change a `uses:` line in a workflow, run `gh actions-lock` (a GitHub CLI extension, installed with `gh extension install github/gh-actions-lock`) and commit the updated `.github/workflows/actions.lock` with it. Otherwise, the job will fail.
+
 ## Credits
 
 ### Contributors
