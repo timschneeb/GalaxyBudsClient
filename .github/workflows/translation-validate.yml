@@ -8,13 +8,15 @@ on:
 jobs:
   generate-translation-report:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the updated translation reports
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v7
+        uses: actions/checkout@v7.0.1
           
       - name: Run XAML validator
-        uses: ThePBone/XamlTranslationValidator@v1.3
+        uses: timschneeb/XamlTranslationValidator@v1.3
         with:
           source-xaml: 'GalaxyBudsClient/i18n/en.axaml'
           translation-xaml: 'GalaxyBudsClient/i18n/*.axaml'
@@ -23,7 +25,7 @@ jobs:
           custom-note: 'Translation instructions are available [in the wiki](https://github.com/ThePBone/GalaxyBudsClient/wiki/3.-How-to-help-with-translations).'
     
       - name: Publish changes
-        uses: stefanzweifel/git-auto-commit-action@v7
+        uses: stefanzweifel/git-auto-commit-action@v7.3.1
         with:
           commit_message: Update translation statuses
           file_pattern: meta/*.md

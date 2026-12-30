@@ -5,17 +5,20 @@ on:
     types: [published, prereleased]
   workflow_dispatch:
 
+permissions:
+  contents: read
 
 jobs:
   sentry:
     runs-on: ubuntu-latest
     
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
       - name: Create Sentry Release
-        uses: getsentry/action-release@v3
+        uses: getsentry/action-release@v3.9.2
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
           SENTRY_ORG: ${{ secrets.SENTRY_ORG }}
