@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Linq;
+using System.Threading.Tasks;
 using Avalonia.Controls;
 using Avalonia.Threading;
 using FluentIcons.Common;
@@ -74,7 +75,8 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
                 ? e.TouchpadOptionL == TouchOptions.Volume && e.TouchpadOptionR == TouchOptions.Volume
                 : e.TouchHoldOn;
 
-            if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AdvancedTouchLockSwipe))
+            if (BluetoothImpl.Instance.DeviceSpec.Supports(Features.AdvancedTouchLockSwipe) ||
+                BluetoothImpl.Instance.DeviceSpec.Supports(Features.BudsLighting))
             {
                 IsSwipeGestureEnabled = e.SwipeOn;
             }
@@ -140,7 +142,8 @@ public partial class TouchpadPageViewModel : MainPageViewModelBase
                         DoubleTapCallOn = IsDoubleTapGestureForCallsEnabled,
                         HoldTapCallOn = IsHoldGestureForCallsEnabled,
                         SwipeOn = IsSwipeGestureEnabled,
-                        QuickLaunch = DeviceMessageCache.Instance.ExtendedStatusUpdate?.QuickLaunchAdvanced ?? 0
+                        QuickLaunch = DeviceMessageCache.Instance.ExtendedStatusUpdate?.QuickLaunchAdvanced ?? 0,
+                        LightingStyle = DeviceMessageCache.Instance.ExtendedStatusUpdate?.LightingStyle ?? BudsLightingStyle.Steady
                     });
                 }
                 else

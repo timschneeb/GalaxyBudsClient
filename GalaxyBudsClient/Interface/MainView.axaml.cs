@@ -48,6 +48,7 @@ public partial class MainView : UserControl
     private readonly SubPageViewModelBase[] _subPages =
     [
         new AmbientCustomizePageViewModel(),
+        new BudsLightingPageViewModel(),
         new SpatialAudioPageViewModel(),
         new BixbyRemapPageViewModel(),
         new FirmwarePageViewModel(),

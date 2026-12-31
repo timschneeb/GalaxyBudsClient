@@ -46,6 +46,7 @@ public class Buds3ProDeviceSpec : IDeviceSpec
         { Features.SmartThingsFind, null },
         { Features.UsageReport, null },
         { Features.AdjustSoundSync, null },
+        { Features.BudsLighting, null },
         { Features.HotCommandLanguageUpdate, new FeatureRule(2) }
     };
         

@@ -188,6 +188,13 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
     public bool AdaptSoundEnabled { get; init; }
     [Device(Models.Buds3Pro, Selector.GreaterEqual)]
     public byte LightingControl { get; init; }
+    public BudsLightingStyle? LightingStyle => LightingControl switch
+    {
+        (byte)BudsLightingStyle.Steady => BudsLightingStyle.Steady,
+        (byte)BudsLightingStyle.Blinking => BudsLightingStyle.Blinking,
+        (byte)BudsLightingStyle.Fade => BudsLightingStyle.Fade,
+        _ => null
+    };
     [Device(Models.Buds3Pro, Selector.GreaterEqual)]
     public byte DoublePinchAndHoldAdvanced { get; init; }
     [Device(Models.Buds3Pro, Selector.GreaterEqual)]
@@ -381,7 +388,8 @@ public class ExtendedStatusUpdateDecoder : BaseMessageDecoder, IBasicStatusUpdat
                             DoubleTapForCallOn = (msg.Payload[10] & (1 << 4)) == 16;
                         }
 
-                        if (DeviceSpec.Supports(Features.AdvancedTouchLockSwipe))
+                        if (DeviceSpec.Supports(Features.AdvancedTouchLockSwipe) ||
+                            DeviceSpec.Supports(Features.BudsLighting))
                         {
                             SwipeOn = (msg.Payload[10] & (1 << 6)) == 64;
                         }
