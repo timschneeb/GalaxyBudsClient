@@ -63,6 +63,68 @@ jobs:
         name: GalaxyBudsClient_win32_portable
         path: bin_win32/
         
+  # Makes its own installer, so that a failure here doesn't hold back the x64 release
+  build-arm64:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    continue-on-error: true
+
+    steps:
+    - uses: actions/checkout@v7
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v6
+      with:
+        global-json-file: global.json
+
+    - name: Restore dependencies
+      timeout-minutes: 10
+      run: dotnet restore -r win-arm64 --configfile GalaxyBudsClient/nuget.config GalaxyBudsClient/GalaxyBudsClient.csproj
+    - name: Build arm64
+      timeout-minutes: 20
+      run: dotnet publish -f net11.0-windows10.0.26100 -r win-arm64 -o bin_winarm64 -c Release -p:PublishSingleFile=true --self-contained true --no-restore GalaxyBudsClient/GalaxyBudsClient.csproj
+
+    - name: Install NSIS
+      timeout-minutes: 10
+      run: choco install nsis -y --no-progress
+
+    - name: Prepare version information (1/3)
+      uses: oprypin/find-latest-tag@v1.1.3
+      with:
+        repository: timschneeb/GalaxyBudsClient
+        releases-only: true
+      id: last_release
+    - name: Prepare version information (2/3)
+      uses: benjlevesque/short-sha@v4.0
+      id: short-sha
+      with:
+        length: 6
+    - name: Prepare version information (3/3)
+      shell: bash
+      run: echo 'version=${{steps.last_release.outputs.tag}}-${{steps.short-sha.outputs.sha}}' >> $GITHUB_OUTPUT
+      id: version
+
+    - name: Prepare installer files
+      run: |
+        copy bin_winarm64\*.pdb .
+        copy bin_winarm64\GalaxyBudsClient.exe "Galaxy Buds Client.exe"
+
+    - name: Create nsis installer (arm64)
+      uses: joncloud/makensis-action@v5.0
+      with:
+        script-file: "install.nsi"
+        arguments: "-DBASE_DIR=\"D:\\a\\GalaxyBudsClient\\GalaxyBudsClient\" -DPRODUCT_VERSION=\"${{steps.version.outputs.version}}\" -DPRODUCT_ARCH=\"arm64\""
+
+    - name: Rename (arm64)
+      run: |
+        mkdir arm64
+        move GalaxyBudsClient_Setup_arm64_${{steps.version.outputs.version}}.exe arm64\GalaxyBudsClient_Windows_arm64_Setup.exe
+        move bin_winarm64\GalaxyBudsClient.exe arm64\GalaxyBudsClient_Windows_arm64_Portable.exe
+
+    - name: Upload artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: GalaxyBudsClient_winarm64
+        path: arm64/
 
   make-nsis-installer:
     runs-on: windows-latest
@@ -155,8 +217,8 @@ jobs:
 
   attach-to-release:
     runs-on: windows-latest
-    needs: [make-nsis-installer]
-    if: github.event_name == 'release'
+    needs: [make-nsis-installer, build-arm64]
+    if: ${{ !cancelled() && needs.make-nsis-installer.result == 'success' && github.event_name == 'release' }}
     
     steps:
     - name: Prepare version information (1/3)
@@ -191,6 +253,12 @@ jobs:
         ren GalaxyBudsClient_Setup_64bit_${{steps.version.outputs.version}}.exe GalaxyBudsClient_Windows_64bit_Setup.exe
         ren GalaxyBudsClient.exe GalaxyBudsClient_Windows_64bit_Portable.exe
 
+    - name: Download artifacts (arm64)
+      continue-on-error: true
+      uses: actions/download-artifact@v8
+      with:
+        name: GalaxyBudsClient_winarm64
+
     - uses: AButler/upload-release-assets@v4.0.0
       with:
         files: '*.exe'
@@ -199,7 +267,7 @@ jobs:
   release-on-winget:
     runs-on: windows-latest
     needs: [attach-to-release]
-    if: github.event_name == 'release'
+    if: ${{ !cancelled() && needs.attach-to-release.result == 'success' && github.event_name == 'release' }}
 
     steps:
     - name: Prepare version information (1/2)
@@ -220,5 +288,6 @@ jobs:
       with:
         identifier: timschneeb.GalaxyBudsClient
         version: '${{steps.last_release.outputs.tag}}-${{steps.short-sha.outputs.sha}}'
+        installers-regex: '_64bit_\w+\.exe$'
         token: ${{ secrets.WINGET_TOKEN }}
 

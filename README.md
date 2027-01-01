@@ -57,7 +57,7 @@ There are several Linux packages available:
 * [Flatpak (All Linux distros)](#flatpak)
 * [AUR package (Arch Linux)](#aur-package)
 
-Get binaries for Windows in the [release](https://github.com/timschneeb/GalaxyBudsClient/releases) section. Windows 10 22H2 or later is required. Please read the release notes before installation.
+Get binaries for Windows in the [release](https://github.com/timschneeb/GalaxyBudsClient/releases) section. Windows 10 22H2 or later is required. On a Windows on Arm PC, choose the files with `arm64` in their name. Please read the release notes before installation.
 
 Download the desktop version here:
 <p align="center">
